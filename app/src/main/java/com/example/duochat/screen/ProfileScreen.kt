@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,7 +17,6 @@ import com.example.duochat.R
 import com.example.duochat.model.navigation.getBottomMenuItemList
 import com.example.duochat.model.screen.UserItem
 import com.example.duochat.model.screen.getFullName
-import com.example.duochat.template.UnifiedBottonMenu
 import com.example.duochat.template.UnifiedIconTextButton
 import com.example.duochat.template.UnifiedProfileCard
 import com.example.duochat.ui.theme.spacingMedium
@@ -52,7 +50,7 @@ fun ProfileScreen(
                 lastName = user.lastName,
                 firstName = user.firstName
             ),
-            uri = user.uri,
+            uri = user.avatarUri,
             userId = user.id,
             email = user.email
         )

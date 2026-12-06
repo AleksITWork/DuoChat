@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,7 +25,6 @@ import com.example.duochat.model.navigation.getBottomMenuItemList
 import com.example.duochat.model.screen.ChatItem
 import com.example.duochat.model.screen.UserItem
 import com.example.duochat.model.screen.getFullName
-import com.example.duochat.template.UnifiedBottonMenu
 import com.example.duochat.template.UnifiedChatItem
 import com.example.duochat.template.UnifiedIconButton
 import com.example.duochat.template.UnifiedLogo
@@ -111,7 +109,7 @@ fun ChatListScreen(
 
                 if (user != null) {
                     UnifiedChatItem(
-                        uri = user.uri,
+                        uri = user.avatarUri,
                         fullName = getFullName(
                             lastName = user.lastName,
                             firstName = user.firstName

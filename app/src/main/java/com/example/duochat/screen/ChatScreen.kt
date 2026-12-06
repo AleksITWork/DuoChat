@@ -143,7 +143,7 @@ fun ChatScreen(
 
                 UnifiedAvatar(
                     fullName = fullName,
-                    uri = user.uri,
+                    uri = user.avatarUri,
                     size = avatarSizeMedium
                 )
 

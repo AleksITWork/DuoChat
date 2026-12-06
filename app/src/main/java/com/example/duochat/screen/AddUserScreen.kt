@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,7 +80,7 @@ fun AddUserScreen(
                         lastName = user.lastName,
                         firstName = user.firstName
                     ),
-                    uri = user.uri,
+                    uri = user.avatarUri,
                     userId = user.id,
                     onClick = {
                         onOpenChat()

@@ -54,7 +54,7 @@ fun CheckOtherProfile(
                     lastName = user.lastName,
                     firstName = user.firstName
                 ),
-                uri = user.uri,
+                uri = user.avatarUri,
                 userId = user.id,
                 email = user.email
             )

@@ -4,8 +4,8 @@ data class UserItem(
     val id: Long,
     val lastName: String,
     val firstName: String,
-    val email: String?,
-    val uri: String?
+    val email: String,
+    val avatarUri: String?
 )
 
 fun getUserItemList(): List<UserItem> = listOf(
@@ -14,14 +14,14 @@ fun getUserItemList(): List<UserItem> = listOf(
         lastName = "Ларин",
         firstName = "Александр",
         email = "test@test.com",
-        uri = null
+        avatarUri = null
     ),
     UserItem(
         id = 2,
         lastName = "Прокудин",
         firstName = "Александр",
         email = "test2@test.com",
-        uri = null
+        avatarUri = null
     )
 )
 
