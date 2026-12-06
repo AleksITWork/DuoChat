@@ -22,9 +22,9 @@ fun AuthScreenPreview() {
     DuoChatTheme {
         AuthScreen(
             "test@test.com",
-            { value: String -> },
+            { _ -> },
             "",
-            { value: String -> },
+            { _ -> },
             {},
             {},
             false
@@ -38,13 +38,13 @@ fun RegisterScreenPreview() {
     DuoChatTheme {
         RegisterScreen(
             "Ларин",
-            { value: String -> },
+            { _ -> },
             "Александр",
-            { value: String -> },
+            { _ -> },
             "test@test.com",
-            { value: String -> },
+            { _ -> },
             "password",
-            { value: String -> },
+            { _ -> },
             {},
             {},
             false
@@ -79,7 +79,7 @@ fun ChatScreenPreview() {
             chatItem,
             userItem,
             "Готово же...",
-            { value: String -> },
+            { _ -> },
             {},
             {},
             {}
@@ -98,7 +98,7 @@ fun AddUserScreenPreview() {
     DuoChatTheme {
         AddUserScreen(
             userId.toString(),
-            { value: String -> },
+            { _ -> },
             userItem,
             {},
             {}
@@ -132,11 +132,11 @@ fun EditProfileScreenPreview() {
     DuoChatTheme {
         EditProfileScreen(
             "Ларин",
-            { value: String -> },
+            { _ -> },
             "Александр",
-            { value: String -> },
+            { _ -> },
             "test@test.com",
-            { value: String -> },
+            { _ -> },
             false,
             user,
             {},

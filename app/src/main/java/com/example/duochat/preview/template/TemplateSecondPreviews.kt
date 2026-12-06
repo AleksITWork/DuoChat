@@ -69,7 +69,7 @@ fun UnifiedOutlinedTextFieldPreview() {
     DuoChatTheme {
         UnifiedOutlinedTextField(
             "Текст",
-            { value: String -> },
+            { _ -> },
             "Имя",
             "Введите имя",
             Icons.Default.AccountBox,
@@ -96,7 +96,7 @@ fun UnifiedTextBoxPreview() {
     DuoChatTheme {
         UnifiedTextBox(
             "",
-            { value: String -> },
+            { _ -> },
             "Введите сообщение"
         )
     }

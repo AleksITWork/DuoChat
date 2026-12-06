@@ -27,9 +27,8 @@ fun UnifiedNewChatPreview() {
         UnifiedNewChat(
             "Александр Ларин",
             null,
-            4252352452,
-            {}
-        )
+            4252352452
+        ) { }
     }
 }
 
@@ -65,9 +64,8 @@ fun UnifiedEmptyChatItemPreview() {
             null,
             "Александр Ларин",
             "Привет! Как дела?",
-            0,
-            {}
-        )
+            0
+        ) { }
     }
 }
 
@@ -79,9 +77,8 @@ fun UnifiedBottomMenuPreview() {
     DuoChatTheme {
         UnifiedBottonMenu(
             menuItems,
-            menuItems[0].route,
-            {}
-        )
+            menuItems[0].route
+        ) { }
     }
 }
 
@@ -93,9 +90,8 @@ fun UnifiedNotEmptyChatItemPreview() {
             null,
             "Александр Ларин",
             "Привет! Как дела?",
-            2,
-            {}
-        )
+            2
+        ) { }
     }
 }
 
