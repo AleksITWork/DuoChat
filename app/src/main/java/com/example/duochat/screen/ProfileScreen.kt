@@ -14,7 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.example.duochat.R
-import com.example.duochat.model.navigation.getBottomMenuItemList
 import com.example.duochat.model.screen.UserItem
 import com.example.duochat.model.screen.getFullName
 import com.example.duochat.template.UnifiedIconTextButton
@@ -27,8 +26,6 @@ fun ProfileScreen(
     onEditProfile: () -> Unit,
     onExit: () -> Unit
 ) {
-    val bottomMenuItems = getBottomMenuItemList()
-
     val editProfileButtonText = stringResource(
         id = R.string.edit_profile_button_text,
     )

@@ -1,9 +1,5 @@
 package com.example.duochat.model.navigation
 
-import com.example.duochat.model.navigation.Destination.AddNewUser
-import com.example.duochat.model.navigation.Destination.ChatList
-import com.example.duochat.model.navigation.Destination.Profile
-
 sealed class Destination(
     val route: String
 ) {
@@ -22,9 +18,3 @@ sealed class Destination(
         fun createRoute(userId: Long) = "check_profile/$userId"
     }
 }
-
-fun getBottomNavRoutes(): List<String> = listOf(
-    ChatList.route,
-    AddNewUser.route,
-    Profile.route
-)

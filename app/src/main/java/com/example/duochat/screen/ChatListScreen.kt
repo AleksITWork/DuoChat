@@ -21,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.example.duochat.R
-import com.example.duochat.model.navigation.getBottomMenuItemList
 import com.example.duochat.model.screen.ChatItem
 import com.example.duochat.model.screen.UserItem
 import com.example.duochat.model.screen.getFullName
@@ -40,7 +39,6 @@ fun ChatListScreen(
     onSearch: () -> Unit,
     onOpenChat: () -> Unit
 ) {
-    val bottomMenuItems = getBottomMenuItemList()
     val searchButtonContentDescription = stringResource(
         id = R.string.search_button_content_description
     )

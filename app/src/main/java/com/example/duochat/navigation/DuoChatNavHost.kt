@@ -7,9 +7,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavHost
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -18,7 +16,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.duochat.model.navigation.Destination
 import com.example.duochat.model.navigation.getBottomMenuItemList
-import com.example.duochat.model.navigation.getBottomNavRoutes
 import com.example.duochat.model.screen.getChatItemList
 import com.example.duochat.model.screen.getUserItemList
 import com.example.duochat.screen.AddUserScreen
@@ -258,7 +255,7 @@ fun DuoChatNavHost(
                 EditProfileScreen(
                     lastName = currentUser.lastName,
                     firstName = currentUser.firstName,
-                    email = currentUser.email ?: "",
+                    email = currentUser.email,
                     onLastNameChanged = {},
                     onFirstNameChanged = {},
                     onEmailChanged = {},

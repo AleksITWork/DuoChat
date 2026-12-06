@@ -52,12 +52,6 @@ fun UnifiedMessage(
     time: Long,
     messageOwner: MessageOwner
 ) {
-    val alignment = if (messageOwner == MessageOwner.ME) {
-        Alignment.CenterEnd
-    } else {
-        Alignment.CenterStart
-    }
-
     val background = if (messageOwner == MessageOwner.ME) {
         MaterialTheme.colorScheme.primaryContainer
     } else {
