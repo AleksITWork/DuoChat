@@ -74,6 +74,6 @@ fun UnifiedOutlinedTextField(
         textStyle = MaterialTheme.typography.bodyLarge,
         singleLine = true,
         keyboardOptions = keyboardOptions,
-        visualTransformation = visualTransformation
+        visualTransformation = visualTransformation,
     )
 }

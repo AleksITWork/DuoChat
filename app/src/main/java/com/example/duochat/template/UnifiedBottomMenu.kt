@@ -11,7 +11,7 @@ import androidx.compose.ui.res.stringResource
 import com.example.duochat.model.navigation.BottomMenuItem
 
 @Composable
-fun UnifiedBottonMenu(
+fun UnifiedBottomMenu(
     bottomMenuItems: List<BottomMenuItem>,
     selectedRoute: String,
     onItemSelected: (String) -> Unit

@@ -17,17 +17,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.duochat.R
-import com.example.duochat.model.screen.ChatItem
-import com.example.duochat.model.screen.MessageOwner
-import com.example.duochat.model.screen.UserItem
-import com.example.duochat.model.screen.getFullName
+import com.example.duochat.model.domain.toUi
 import com.example.duochat.template.UnifiedAvatar
 import com.example.duochat.template.UnifiedBackButton
 import com.example.duochat.template.UnifiedIconButton
+import com.example.duochat.template.UnifiedIndicator
 import com.example.duochat.template.UnifiedMessage
 import com.example.duochat.template.UnifiedTextBox
 import com.example.duochat.template.UnifiedUserFullNameText
@@ -35,18 +36,31 @@ import com.example.duochat.ui.theme.avatarSizeMedium
 import com.example.duochat.ui.theme.iconButtonSizeMedium
 import com.example.duochat.ui.theme.spacingMedium
 import com.example.duochat.ui.theme.spacingSmall
+import com.example.duochat.viewmodel.ChatViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun ChatScreen(
-    chat: ChatItem,
-    user: UserItem,
-    userMessage: String,
-    onUserMessageChanged: (String) -> Unit,
-    onSendMessage: () -> Unit,
+    viewModel: ChatViewModel = hiltViewModel(),
     onBack: () -> Unit,
-    onOpenProfile: () -> Unit
+    onOpenProfile: (Long) -> Unit
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val chat = uiState.chat
+    val user = uiState.user?.toUi()
+
+    if (chat == null || user == null) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            UnifiedIndicator()
+        }
+        return
+    }
+
     val sendButtonContentDescription = stringResource(
         id = R.string.send_button_content_description
     )
@@ -85,14 +99,14 @@ fun ChatScreen(
                     )
                 ) {
                     items(chat.messages) { message ->
+                        val messageUi = message.toUi(
+                            currentUserId = user.id
+                        )
+
                         UnifiedMessage(
-                            messageText = message.text,
-                            time = message.time,
-                            messageOwner = if (message.user == chat.me) {
-                                MessageOwner.ME
-                            } else {
-                                MessageOwner.OTHER
-                            }
+                            messageText = messageUi.text,
+                            time = messageUi.time,
+                            messageOwner = messageUi.owner
                         )
                     }
                 }
@@ -107,21 +121,19 @@ fun ChatScreen(
                             .weight(1f)
                     ) {
                         UnifiedTextBox(
-                            value = userMessage,
-                            onValueChanged = onUserMessageChanged,
+                            value = uiState.message,
+                            onValueChanged = viewModel::onMessageChanged,
                             placeholder = messageTextPlaceholder,
                             maxLines = 50
                         )
                     }
 
                     UnifiedIconButton(
-                        onClick = {
-                            onSendMessage()
-                        },
+                        onClick = viewModel::onSendMessage,
                         buttonSize = iconButtonSizeMedium,
                         imageVector = Icons.AutoMirrored.Filled.Send,
                         contentDescription = sendButtonContentDescription,
-                        enabled = true
+                        enabled = uiState.message.isNotBlank() && !uiState.sending
                     )
                 }
             }
@@ -136,13 +148,8 @@ fun ChatScreen(
                     onBack = onBack
                 )
 
-                val fullName = getFullName(
-                    lastName = user.lastName,
-                    firstName = user.firstName
-                )
-
                 UnifiedAvatar(
-                    fullName = fullName,
+                    fullName = user.fullName,
                     uri = user.avatarUri,
                     size = avatarSizeMedium
                 )
@@ -157,9 +164,9 @@ fun ChatScreen(
 
                 UnifiedUserFullNameText(
                     onClick = {
-                        onOpenProfile()
+                        onOpenProfile(user.id)
                     },
-                    fullName = fullName
+                    fullName = user.fullName
                 )
             }
         }

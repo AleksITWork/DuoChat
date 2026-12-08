@@ -14,30 +14,48 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MailOutline
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.duochat.R
 import com.example.duochat.template.UnifiedAuthButton
+import com.example.duochat.template.UnifiedErrorText
 import com.example.duochat.template.UnifiedLogo
 import com.example.duochat.template.UnifiedNavigationButton
 import com.example.duochat.template.UnifiedOutlinedTextField
 import com.example.duochat.ui.theme.spacingExtraLarge
 import com.example.duochat.ui.theme.spacingMedium
 import com.example.duochat.ui.theme.spacingSmall
+import com.example.duochat.viewmodel.AuthViewModel
 
 @Composable
 fun AuthScreen(
-    email: String,
-    onEmailChanged: (String) -> Unit,
-    password: String,
-    onPasswordChanged: (String) -> Unit,
+    viewModel: AuthViewModel = hiltViewModel(),
     onLogin: () -> Unit,
     onRegister: () -> Unit,
-    loading: Boolean
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(uiState.navigateToChatList) {
+        if (uiState.navigateToChatList) {
+            viewModel.onLoginHandled()
+            onLogin()
+        }
+    }
+
+    LaunchedEffect(uiState.navigateToRegister) {
+        if (uiState.navigateToRegister) {
+            viewModel.onRegisterHandled()
+            onRegister()
+        }
+    }
+
     val emailLabelText = stringResource(
         id = R.string.email_placeholder
     )
@@ -90,8 +108,8 @@ fun AuthScreen(
                 )
 
                 UnifiedOutlinedTextField(
-                    value = email,
-                    onValueChanged = onEmailChanged,
+                    value = uiState.email,
+                    onValueChanged = viewModel::onEmailChanged,
                     labelText = emailLabelText,
                     placeholderText = emailPlaceholder,
                     leadingIcon = Icons.Default.MailOutline,
@@ -108,8 +126,8 @@ fun AuthScreen(
                 )
 
                 UnifiedOutlinedTextField(
-                    value = password,
-                    onValueChanged = onPasswordChanged,
+                    value = uiState.password,
+                    onValueChanged = viewModel::onPasswordChanged,
                     labelText = passwordLabelText,
                     placeholderText = passwordPlaceholder,
                     leadingIcon = Icons.Default.Lock,
@@ -119,6 +137,19 @@ fun AuthScreen(
                     visualTransformation = PasswordVisualTransformation()
                 )
 
+                uiState.error?.let { error ->
+                    Spacer(
+                        modifier = Modifier
+                            .height(
+                                spacingSmall
+                            )
+                    )
+
+                    UnifiedErrorText(
+                        error = error
+                    )
+                }
+
                 Spacer(
                     modifier = Modifier
                         .height(
@@ -127,8 +158,8 @@ fun AuthScreen(
                 )
 
                 UnifiedAuthButton(
-                    onClick = onLogin,
-                    loading = loading,
+                    onClick = viewModel::onLogin,
+                    loading = uiState.loading,
                     buttonText = loginButtonText
                 )
 
@@ -140,7 +171,7 @@ fun AuthScreen(
                 )
 
                 UnifiedNavigationButton(
-                    onClick = onRegister,
+                    onClick = viewModel::onRegister,
                     buttonText = registerButtonText
                 )
             }

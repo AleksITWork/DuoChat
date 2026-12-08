@@ -1,6 +1,7 @@
 package com.example.duochat.screen
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,19 +9,26 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.example.duochat.model.screen.UserItem
-import com.example.duochat.model.screen.getFullName
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.duochat.model.domain.toUi
 import com.example.duochat.template.UnifiedBackButton
+import com.example.duochat.template.UnifiedErrorText
+import com.example.duochat.template.UnifiedIndicator
 import com.example.duochat.template.UnifiedProfileCard
 import com.example.duochat.ui.theme.spacingMedium
+import com.example.duochat.viewmodel.CheckOtherProfileViewModel
 
 @Composable
 fun CheckOtherProfile(
-    user: UserItem,
+    viewModel: CheckOtherProfileViewModel = hiltViewModel(),
     onBack: () -> Unit
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
     Scaffold(
         modifier = Modifier
             .fillMaxSize(),
@@ -40,6 +48,32 @@ fun CheckOtherProfile(
             }
         }
     ) { innerPadding ->
+        if (uiState.loading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                UnifiedIndicator()
+            }
+            return@Scaffold
+        }
+
+        uiState.error?.let { error ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                UnifiedErrorText(error = error)
+            }
+            return@Scaffold
+        }
+
+        val user = uiState.user?.toUi() ?: return@Scaffold
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -50,10 +84,7 @@ fun CheckOtherProfile(
             verticalArrangement = Arrangement.Top
         ) {
             UnifiedProfileCard(
-                fullName = getFullName(
-                    lastName = user.lastName,
-                    firstName = user.firstName
-                ),
+                fullName = user.fullName,
                 uri = user.avatarUri,
                 userId = user.id,
                 email = user.email

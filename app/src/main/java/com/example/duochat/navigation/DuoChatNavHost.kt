@@ -16,8 +16,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.duochat.model.navigation.Destination
 import com.example.duochat.model.navigation.getBottomMenuItemList
-import com.example.duochat.model.screen.getChatItemList
-import com.example.duochat.model.screen.getUserItemList
 import com.example.duochat.screen.AddUserScreen
 import com.example.duochat.screen.AuthScreen
 import com.example.duochat.screen.ChatListScreen
@@ -26,12 +24,11 @@ import com.example.duochat.screen.CheckOtherProfile
 import com.example.duochat.screen.EditProfileScreen
 import com.example.duochat.screen.ProfileScreen
 import com.example.duochat.screen.RegisterScreen
-import com.example.duochat.template.UnifiedBottonMenu
+import com.example.duochat.template.UnifiedBottomMenu
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun DuoChatNavHost(
-) {
+fun DuoChatNavHost() {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
@@ -44,25 +41,18 @@ fun DuoChatNavHost(
     Scaffold(
         bottomBar = {
             if (showBottomMenu) {
-                val bottomMenuItems = getBottomMenuItemList()
-
                 val selectedRoute = when (currentRoute) {
                     Destination.AddNewUser.route -> Destination.AddNewUser.route
                     Destination.Profile.route -> Destination.Profile.route
                     else -> Destination.ChatList.route
                 }
 
-                UnifiedBottonMenu(
+                UnifiedBottomMenu(
                     bottomMenuItems = bottomMenuItems,
                     selectedRoute = selectedRoute,
                     onItemSelected = { route ->
                         navController.navigate(route) {
-                            popUpTo(
-                                navController
-                                    .graph
-                                    .findStartDestination()
-                                    .id
-                            ) {
+                            popUpTo(navController.graph.findStartDestination().id) {
                                 saveState = true
                             }
                             launchSingleTop = true
@@ -77,61 +67,29 @@ fun DuoChatNavHost(
             navController = navController,
             startDestination = Destination.Auth.route,
             modifier = Modifier
-                .padding(
-                    paddingValues = innerPadding
-                )
+                .padding(paddingValues = innerPadding)
         ) {
-            composable(
-                route = Destination.Auth.route
-            ) {
+            composable(Destination.Auth.route) {
                 AuthScreen(
-                    email = "",
-                    onEmailChanged = {},
-                    password = "",
-                    onPasswordChanged = {},
-                    loading = false,
                     onLogin = {
-                        navController.navigate(
-                            Destination.ChatList.route
-                        ) {
-                            popUpTo(
-                                Destination.Auth.route
-                            ) {
-                                inclusive = true
-                            }
+                        navController.navigate(Destination.ChatList.route) {
+                            popUpTo(Destination.Auth.route) { inclusive = true }
                         }
                     },
                     onRegister = {
-                        navController.navigate(
-                            Destination.Register.route
-                        )
+                        navController.navigate(Destination.Register.route)
                     }
                 )
             }
 
-            composable(
-                Destination.Register.route
-            ) {
+            composable(Destination.Register.route) {
                 RegisterScreen(
-                    lastName = "",
-                    firstName = "",
-                    email = "",
-                    password = "",
-                    onLastNameChanged = {},
-                    onFirstNameChanged = {},
-                    onEmailChanged = {},
-                    onPasswordChanged = {},
-                    loading = false,
                     onLogin = {
                         navController.popBackStack()
                     },
                     onRegister = {
-                        navController.navigate(
-                            Destination.ChatList.route
-                        ) {
-                            popUpTo(
-                                Destination.Auth.route
-                            ) {
+                        navController.navigate(Destination.ChatList.route) {
+                            popUpTo(Destination.Auth.route) {
                                 inclusive = true
                             }
                         }
@@ -141,35 +99,24 @@ fun DuoChatNavHost(
 
             composable(Destination.ChatList.route) {
                 ChatListScreen(
-                    users = getUserItemList(),
-                    chats = getChatItemList(),
                     onSearch = {
-                        navController.navigate(
-                            Destination.AddNewUser.route
-                        )
+                        navController.navigate(Destination.AddNewUser.route)
                     },
-                    onOpenChat = {
-                        navController.navigate(
-                            Destination.Chat.createRoute(1L)
-                        )
+                    onOpenChat = { chatId ->
+                        navController.navigate(Destination.Chat.createRoute(chatId))
                     }
                 )
             }
 
             composable(Destination.AddNewUser.route) {
                 AddUserScreen(
-                    text = "",
-                    onTextChanged = {},
-                    users = getUserItemList().filter {
-                        user -> user.id == 2L
-                    },
                     onBack = {
                         navController.popBackStack()
                     },
-                    onOpenChat = {
-                        navController.navigate(
-                            Destination.Chat.createRoute(2L)
-                        )
+                    onOpenChat = { chatId ->
+                        navController.navigate(Destination.Chat.createRoute(chatId)) {
+                            popUpTo(Destination.ChatList.route)
+                        }
                     }
                 )
             }
@@ -181,26 +128,14 @@ fun DuoChatNavHost(
                         type = NavType.LongType
                     }
                 )
-            ) { backStackEntry ->
-                val chatId = backStackEntry
-                    .arguments
-                    ?.getLong("chatId") ?: 1L
-
-                val chat = getChatItemList().find { it.id == chatId } ?: getChatItemList().first()
-                val user = getUserItemList().find { it.id == chat.other } ?: getUserItemList().first()
-
+            ) {
                 ChatScreen(
-                    chat = chat,
-                    user = user,
-                    userMessage = "",
-                    onUserMessageChanged = {},
-                    onSendMessage = {},
                     onBack = {
                         navController.popBackStack()
                     },
-                    onOpenProfile = {
+                    onOpenProfile = { userId: Long ->
                         navController.navigate(
-                            Destination.CheckOtherProfile.createRoute(user.id)
+                            Destination.CheckOtherProfile.createRoute(userId)
                         )
                     }
                 )
@@ -213,18 +148,8 @@ fun DuoChatNavHost(
                         type = NavType.LongType
                     }
                 )
-            ) { backStackEntry ->
-                val userId = backStackEntry
-                    .arguments
-                    ?.getLong("userId") ?: 1L
-                val user = getUserItemList()
-                    .find {
-                        it.id == userId
-                    } ?: getUserItemList()
-                        .first()
-
+            ) {
                 CheckOtherProfile(
-                    user = user,
                     onBack = {
                         navController.popBackStack()
                     }
@@ -232,11 +157,8 @@ fun DuoChatNavHost(
             }
 
             composable(Destination.Profile.route) {
-                val currentUser = getUserItemList().first()
-
                 ProfileScreen(
-                    user = currentUser,
-                    onEditProfile = {
+                    onEdit = {
                         navController.navigate(Destination.EditProfile.route)
                     },
                     onExit = {
@@ -250,21 +172,11 @@ fun DuoChatNavHost(
             }
 
             composable(Destination.EditProfile.route) {
-                val currentUser = getUserItemList().first()
-
                 EditProfileScreen(
-                    lastName = currentUser.lastName,
-                    firstName = currentUser.firstName,
-                    email = currentUser.email,
-                    onLastNameChanged = {},
-                    onFirstNameChanged = {},
-                    onEmailChanged = {},
-                    loading = false,
-                    user = currentUser,
                     onBack = {
                         navController.popBackStack()
                     },
-                    onEditProfile = {
+                    onSaved = {
                         navController.popBackStack()
                     }
                 )
