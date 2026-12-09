@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.duochat.model.ui.state.AuthUiState
 import com.example.duochat.repository.AuthRepository
+import com.example.duochat.repository.SessionRepository
 import com.example.duochat.util.validateOnBlank
 import com.example.duochat.util.validateOnEmail
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -16,10 +17,34 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val sessionRepository: SessionRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
+
+    init {
+        checkSession()
+    }
+
+    private fun checkSession() {
+        viewModelScope.launch {
+            if (sessionRepository.hasUid()) {
+                _uiState.update {
+                    it.copy(
+                        checkingSession = false,
+                        navigateToChatList = true
+                    )
+                }
+            } else {
+                _uiState.update {
+                    it.copy(
+                        checkingSession = false
+                    )
+                }
+            }
+        }
+    }
 
     fun onEmailChanged(email: String) {
         _uiState.update {
