@@ -1,6 +1,7 @@
 package com.example.duochat.screen
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,35 +15,43 @@ import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.duochat.R
-import com.example.duochat.model.screen.UserItem
-import com.example.duochat.model.screen.getFullName
+import com.example.duochat.model.domain.toUi
 import com.example.duochat.template.UnifiedAuthButton
 import com.example.duochat.template.UnifiedAvatar
 import com.example.duochat.template.UnifiedBackButton
+import com.example.duochat.template.UnifiedErrorText
+import com.example.duochat.template.UnifiedIndicator
 import com.example.duochat.template.UnifiedOutlinedTextField
 import com.example.duochat.template.UnifiedUserFullNameText
 import com.example.duochat.ui.theme.avatarSizeLarge
 import com.example.duochat.ui.theme.spacingLarge
 import com.example.duochat.ui.theme.spacingSmall
+import com.example.duochat.viewmodel.EditProfileViewModel
 
 @Composable
 fun EditProfileScreen(
-    lastName: String,
-    onLastNameChanged: (String) -> Unit,
-    firstName: String,
-    onFirstNameChanged: (String) -> Unit,
-    email: String,
-    onEmailChanged: (String) -> Unit,
-    loading: Boolean,
-    user: UserItem,
+    viewModel: EditProfileViewModel = hiltViewModel(),
     onBack: () -> Unit,
-    onEditProfile: () -> Unit
+    onSaved: () -> Unit
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(uiState.isSaved) {
+        if (uiState.isSaved) {
+            viewModel.onSavedHandled()
+            onSaved()
+        }
+    }
+
     val lastNameLabelText = stringResource(
         id = R.string.last_name_placeholder
     )
@@ -84,6 +93,23 @@ fun EditProfileScreen(
             }
         }
     ) { innerPadding ->
+        if (!uiState.isInitialize) {
+            Scaffold { innerPadding ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    UnifiedIndicator()
+                }
+            }
+            return@Scaffold
+        }
+
+        val user = uiState.user ?: return@Scaffold
+        val userUi = user.toUi()
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -94,11 +120,8 @@ fun EditProfileScreen(
             verticalArrangement = Arrangement.Top
         ) {
             UnifiedAvatar(
-                fullName = getFullName(
-                    lastName = user.lastName,
-                    firstName = user.firstName
-                ),
-                uri = user.uri,
+                fullName = userUi.fullName,
+                uri = userUi.avatarUri,
                 size = avatarSizeLarge
             )
 
@@ -111,7 +134,7 @@ fun EditProfileScreen(
 
             UnifiedUserFullNameText(
                 null,
-                "ID = ${user.id}"
+                "ID = ${userUi.id}"
             )
 
             Spacer(
@@ -122,8 +145,8 @@ fun EditProfileScreen(
             )
 
             UnifiedOutlinedTextField(
-                value = lastName,
-                onValueChanged = onLastNameChanged,
+                value = uiState.lastName,
+                onValueChanged = viewModel::onLastNameChanged,
                 labelText = lastNameLabelText,
                 placeholderText = lastNamePlaceholderText,
                 leadingIcon = Icons.Default.AccountBox,
@@ -140,8 +163,8 @@ fun EditProfileScreen(
             )
 
             UnifiedOutlinedTextField(
-                value = firstName,
-                onValueChanged = onFirstNameChanged,
+                value = uiState.firstName,
+                onValueChanged = viewModel::onFirstNameChanged,
                 labelText = firstNameLabelText,
                 placeholderText = firstNamePlaceholderText,
                 leadingIcon = Icons.Default.AccountBox,
@@ -158,8 +181,8 @@ fun EditProfileScreen(
             )
 
             UnifiedOutlinedTextField(
-                value = email,
-                onValueChanged = onEmailChanged,
+                value = uiState.email,
+                onValueChanged = viewModel::onEmailChanged,
                 labelText = emailLabelText,
                 placeholderText = emailPlaceholderText,
                 leadingIcon = Icons.Default.Email,
@@ -167,6 +190,15 @@ fun EditProfileScreen(
                     keyboardType = KeyboardType.Email
                 )
             )
+
+            uiState.error?.let { error ->
+                Spacer(modifier = Modifier
+                    .height(
+                        spacingSmall
+                    )
+                )
+                UnifiedErrorText(error = error)
+            }
 
             Spacer(
                 modifier = Modifier
@@ -176,10 +208,8 @@ fun EditProfileScreen(
             )
 
             UnifiedAuthButton(
-                onClick = {
-                    onEditProfile()
-                },
-                loading = loading,
+                onClick = viewModel::onSave,
+                loading = uiState.loading,
                 buttonText = applyEditAccountButtonText
             )
         }

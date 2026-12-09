@@ -15,34 +15,48 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.duochat.R
 import com.example.duochat.template.UnifiedAuthButton
+import com.example.duochat.template.UnifiedErrorText
 import com.example.duochat.template.UnifiedLogo
 import com.example.duochat.template.UnifiedNavigationButton
 import com.example.duochat.template.UnifiedOutlinedTextField
 import com.example.duochat.ui.theme.spacingExtraLarge
 import com.example.duochat.ui.theme.spacingMedium
 import com.example.duochat.ui.theme.spacingSmall
+import com.example.duochat.viewmodel.RegisterViewModel
 
 @Composable
 fun RegisterScreen(
-    lastName: String,
-    onLastNameChanged: (String) -> Unit,
-    firstName: String,
-    onFirstNameChanged: (String) -> Unit,
-    email: String,
-    onEmailChanged: (String) -> Unit,
-    password: String,
-    onPasswordChanged: (String) -> Unit,
+    viewModel: RegisterViewModel = hiltViewModel(),
     onLogin: () -> Unit,
     onRegister: () -> Unit,
-    loading: Boolean
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(uiState.navigateToChatList) {
+        if (uiState.navigateToChatList) {
+            viewModel.onRegisterHandled()
+            onRegister()
+        }
+    }
+
+    LaunchedEffect(uiState.navigateToLogin) {
+        if (uiState.navigateToLogin) {
+            viewModel.onLoginHandled()
+            onLogin()
+        }
+    }
+
     val lastNameLabelText = stringResource(
         id = R.string.last_name_placeholder
     )
@@ -110,8 +124,8 @@ fun RegisterScreen(
                 )
 
                 UnifiedOutlinedTextField(
-                    value = lastName,
-                    onValueChanged = onLastNameChanged,
+                    value = uiState.lastName,
+                    onValueChanged = viewModel::onLastNameChanged,
                     labelText = lastNameLabelText,
                     placeholderText = lastNamePlaceholderText,
                     leadingIcon = Icons.Default.AccountBox,
@@ -128,8 +142,8 @@ fun RegisterScreen(
                 )
 
                 UnifiedOutlinedTextField(
-                    value = firstName,
-                    onValueChanged = onFirstNameChanged,
+                    value = uiState.firstName,
+                    onValueChanged = viewModel::onFirstNameChanged,
                     labelText = firstNameLabelText,
                     placeholderText = firstNamePlaceholderText,
                     leadingIcon = Icons.Default.AccountBox,
@@ -146,8 +160,8 @@ fun RegisterScreen(
                 )
 
                 UnifiedOutlinedTextField(
-                    value = email,
-                    onValueChanged = onEmailChanged,
+                    value = uiState.email,
+                    onValueChanged = viewModel::onEmailChanged,
                     labelText = emailLabelText,
                     placeholderText = emailPlaceholderText,
                     leadingIcon = Icons.Default.Email,
@@ -164,8 +178,8 @@ fun RegisterScreen(
                 )
 
                 UnifiedOutlinedTextField(
-                    value = password,
-                    onValueChanged = onPasswordChanged,
+                    value = uiState.password,
+                    onValueChanged = viewModel::onPasswordChanged,
                     labelText = passwordLabelText,
                     placeholderText = passwordPlaceholderText,
                     leadingIcon = Icons.Default.Lock,
@@ -175,6 +189,19 @@ fun RegisterScreen(
                     visualTransformation = PasswordVisualTransformation()
                 )
 
+                uiState.error?.let { error ->
+                    Spacer(
+                        modifier = Modifier
+                            .height(
+                                spacingSmall
+                            )
+                    )
+
+                    UnifiedErrorText(
+                        error = error
+                    )
+                }
+
                 Spacer(
                     modifier = Modifier
                         .height(
@@ -183,8 +210,8 @@ fun RegisterScreen(
                 )
 
                 UnifiedAuthButton(
-                    onClick = onRegister,
-                    loading = loading,
+                    onClick = viewModel::onRegister,
+                    loading = uiState.loading,
                     buttonText = registerButtonText
                 )
 
@@ -196,7 +223,7 @@ fun RegisterScreen(
                 )
 
                 UnifiedNavigationButton(
-                    onClick = onLogin,
+                    onClick = viewModel::onLogin,
                     buttonText = loginButtonText
                 )
             }

@@ -20,7 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.duochat.model.screen.MessageOwner
+import com.example.duochat.model.ui.item.MessageOwner
 import com.example.duochat.ui.theme.radiusLarge
 import com.example.duochat.ui.theme.radiusSmall
 import com.example.duochat.ui.theme.spacingExtraSmall
@@ -52,12 +52,6 @@ fun UnifiedMessage(
     time: Long,
     messageOwner: MessageOwner
 ) {
-    val alignment = if (messageOwner == MessageOwner.ME) {
-        Alignment.CenterEnd
-    } else {
-        Alignment.CenterStart
-    }
-
     val background = if (messageOwner == MessageOwner.ME) {
         MaterialTheme.colorScheme.primaryContainer
     } else {
