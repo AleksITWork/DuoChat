@@ -18,9 +18,9 @@ import com.example.duochat.ui.theme.radiusMedium
 import com.example.duochat.ui.theme.spacingLarge
 
 @Composable
-fun UnifiedUserFullNameText(
+fun UnifiedTextWithCard(
+    text: String,
     onClick: (() -> Unit)?,
-    fullName: String,
 ) {
     val modifier = if (onClick == null) {
         Modifier
@@ -50,7 +50,7 @@ fun UnifiedUserFullNameText(
             horizontalArrangement = Arrangement.Start
         ) {
             Text(
-                text = fullName,
+                text = text,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,

@@ -9,10 +9,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Done
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,7 +56,8 @@ private fun formatTime(
 fun UnifiedMessage(
     messageText: String,
     time: Long,
-    messageOwner: MessageOwner
+    messageOwner: MessageOwner,
+    isRead: Boolean = false
 ) {
     val background = if (messageOwner == MessageOwner.ME) {
         MaterialTheme.colorScheme.primaryContainer
@@ -139,6 +146,29 @@ fun UnifiedMessage(
                         alpha = 0.7f
                     ),
                 )
+
+                if (messageOwner == MessageOwner.ME) {
+                    Spacer(
+                        modifier = Modifier
+                            .width(4.dp)
+                    )
+
+                    Icon(
+                        imageVector = if (isRead) {
+                            Icons.Default.CheckCircle
+                        } else {
+                            Icons.Default.Done
+                        },
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(14.dp),
+                        tint = if (isRead) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                }
             }
         }
     }

@@ -2,7 +2,6 @@ package com.example.duochat.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.duochat.model.domain.toUi
 import com.example.duochat.model.ui.state.AddUserUiState
 import com.example.duochat.repository.ChatRepository
 import com.example.duochat.repository.UserRepository

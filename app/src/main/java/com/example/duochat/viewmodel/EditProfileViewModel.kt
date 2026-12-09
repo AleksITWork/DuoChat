@@ -1,5 +1,6 @@
 package com.example.duochat.viewmodel
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.duochat.model.ui.state.EditProfileUiState
@@ -84,11 +85,21 @@ class EditProfileViewModel @Inject constructor(
         }
     }
 
+    fun onImageSelected(uri: Uri) {
+        _uiState.update {
+            it.copy(
+                selectedImageUri = uri,
+                error = null
+            )
+        }
+    }
+
     fun onSave() {
         val state = _uiState.value
         val lastName = state.lastName
         val firstName = state.firstName
         val email = state.email
+        val avatarUri = state.selectedImageUri
 
         var isValidated = validateOnBlank(
             lastName, firstName, email
@@ -126,14 +137,16 @@ class EditProfileViewModel @Inject constructor(
             }
 
             userRepository.updateProfile(
-                firstName = state.firstName,
-                lastName = state.lastName,
-                email = state.email
+                lastName = lastName,
+                firstName = firstName,
+                email = email,
+                avatarUri = avatarUri
             ).onSuccess {
                 _uiState.update {
                     it.copy(
                         loading = false,
-                        isSaved = true
+                        isSaved = true,
+                        selectedImageUri = null
                     )
                 }
             }.onFailure { exception ->

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.duochat.model.ui.state.ChatUiState
 import com.example.duochat.repository.ChatRepository
 import com.example.duochat.repository.MessageRepository
+import com.example.duochat.repository.UserRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +19,8 @@ import kotlinx.coroutines.launch
 class ChatViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val chatRepository: ChatRepository,
-    private val messageRepository: MessageRepository
+    private val messageRepository: MessageRepository,
+    private val userRepository: UserRepository
 ): ViewModel() {
     private val chatId: Long = savedStateHandle.get<Long>("chatId") ?: 1L
 
@@ -30,13 +32,13 @@ class ChatViewModel @Inject constructor(
     }
 
     private fun loadChat() {
-        _uiState.update {
-            it.copy(
-                loading = true
-            )
-        }
-
         viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    loading = true
+                )
+            }
+
             chatRepository.getChatWithInterlocutorById(chatId)
                 .onSuccess { chatWithInterlocutor ->
                     _uiState.update {
@@ -46,6 +48,7 @@ class ChatViewModel @Inject constructor(
                             user = chatWithInterlocutor.interlocutor
                         )
                     }
+                    markMessagesAsRead()
                 }
                 .onFailure { exception ->
                     _uiState.update {
@@ -56,6 +59,48 @@ class ChatViewModel @Inject constructor(
                     }
                 }
         }
+    }
+
+    private suspend fun markMessagesAsRead() {
+        val state = _uiState.value
+        val chat = state.chat ?: return
+
+        val currentUserId = userRepository.getCurrentUser()
+            .getOrNull()?.id ?: return
+
+        val unreadIds = chat.messages
+            .filter {
+                it.userId != currentUserId
+                        && !it.read
+            }
+            .map {
+                it.id
+            }
+
+        if (unreadIds.isEmpty()) return
+
+        messageRepository.markAsRead(chatId, unreadIds)
+            .onSuccess {
+                _uiState.update { currentState ->
+                    val updatedMessages = currentState.chat
+                        ?.messages
+                        ?.map { msg ->
+                            if (msg.id in unreadIds) {
+                                msg.copy(
+                                    read = true
+                                )
+                            } else {
+                                msg
+                            }
+                        } ?: emptyList()
+                    currentState.copy(
+                        chat = currentState.chat
+                            ?.copy(
+                                messages = updatedMessages
+                            )
+                    )
+                }
+            }
     }
 
     fun onMessageChanged(text: String) {

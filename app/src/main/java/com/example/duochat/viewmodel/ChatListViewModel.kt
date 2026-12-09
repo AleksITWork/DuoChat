@@ -65,6 +65,10 @@ class ChatListViewModel @Inject constructor(
         }
     }
 
+    fun onRefresh() {
+        loadChats()
+    }
+
     fun onSearch() {
         _uiState.update {
             it.copy(

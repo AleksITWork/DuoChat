@@ -1,94 +1,89 @@
 package com.example.duochat.repository.fake
 
-import android.util.Log
 import com.example.duochat.model.domain.Chat
 import com.example.duochat.model.domain.ChatWithInterlocutor
-import com.example.duochat.model.domain.Message
-import com.example.duochat.model.domain.User
 import com.example.duochat.repository.ChatRepository
+import com.example.duochat.repository.MessageRepository
+import com.example.duochat.repository.UserRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.Long
 
 @Singleton
-class FakeChatRepository @Inject constructor(): ChatRepository {
+class FakeChatRepository @Inject constructor(
+    private val userRepository: UserRepository,
+    private val messageRepository: MessageRepository
+): ChatRepository {
 
-    private val messages: List<Message> = listOf(
-        Message(
-            id = 1,
-            text = "Как дела?",
-            time = 1794238666316,
-            userId = 1,
-            read = true
-        ),
-        Message(
-            id = 2,
-            text = "Узнаю насчет практики в Postgres Professional",
-            time = 1794238672316,
-            userId = 2,
-            read = false
+    private val chats = mutableMapOf(
+        1L to Chat(
+            id = 1L,
+            meId = 1L,
+            otherId = 2L,
+            messages = emptyList()
         )
     )
 
-    private val chats = mutableListOf(
-        ChatWithInterlocutor(
-            chat = Chat(
-                id = 1,
-                meId = 1,
-                otherId = 2,
-                messages = messages
-            ),
-            interlocutor = User(
-                id = 2,
-                lastName = "Прокудин",
-                firstName = "Александр",
-                email = "test2@test.com",
-                avatarUri = null
-            )
-        )
-    )
+    private var nextChatId: Long = 2L
 
-    private var nextChatId = 2L
-
-    override suspend fun getChatsWithInterlocutors(userId: Long): Result<List<ChatWithInterlocutor>> = runCatching {
-        chats.filter {
-            it.chat.meId == userId
-                    || it.chat.otherId == userId
-        }
+    override suspend fun getChatsWithInterlocutors(
+        userId: Long
+    ): Result<List<ChatWithInterlocutor>> = runCatching {
+        chats.values
+            .filter {
+                it.meId == userId
+                        || it.otherId == userId
+            }
+            .map {
+                chat -> buildChatWithInterlocutor(chat)
+            }
     }
 
     override suspend fun getChatWithInterlocutorById(chatId: Long): Result<ChatWithInterlocutor> = runCatching {
-        chats.first {
-            it.chat.id == chatId
-        }
+        val chat = chats[chatId] ?: error("Чат с id=$chatId не найден")
+        buildChatWithInterlocutor(chat)
     }
 
     override suspend fun createChatWithUser(userId: Long): Result<Long> = runCatching {
-        val existingChat = chats.find {
-            it.interlocutor.id == userId
+        val currentUser = userRepository.getCurrentUser().getOrThrow()
+
+        val existing = chats.values.find {
+            (it.meId == currentUser.id && it.otherId == userId)
+                    || (it.otherId == currentUser.id && it.meId == userId)
+        }
+        if (existing != null) return@runCatching existing.id
+
+        val newChatId = nextChatId++
+        chats[newChatId] = Chat(
+            id = newChatId,
+            meId = currentUser.id,
+            otherId = userId,
+            messages = emptyList()
+        )
+        newChatId
+    }
+
+    private suspend fun buildChatWithInterlocutor(
+        chat: Chat
+    ): ChatWithInterlocutor {
+        val currentUser = userRepository.getCurrentUser()
+            .getOrThrow()
+        val otherId = if (chat.meId == currentUser.id) {
+            chat.otherId
+        } else {
+            chat.meId
         }
 
-        if (existingChat != null) {
-            existingChat.chat.id
-        } else {
-            val newChatId = nextChatId++
-            val newChat = ChatWithInterlocutor(
-                chat = Chat(
-                    id = newChatId,
-                    meId = 1,
-                    otherId = userId,
-                    messages = emptyList()
-                ),
-                interlocutor = User(
-                    id = userId,
-                    lastName = "Новый",
-                    firstName = "Пользователь",
-                    email = "new@test.com",
-                    avatarUri = null
-                )
-            )
-            chats.add(newChat)
-            newChatId
-        }
+        val interlocutor = userRepository.getUserById(otherId)
+            .getOrThrow()
+        val messages = messageRepository.getMessages(chat.id)
+            .getOrThrow()
+
+        return ChatWithInterlocutor(
+            chat = chat.copy(
+                messages = messages
+            ),
+            interlocutor = interlocutor
+        )
     }
 }
