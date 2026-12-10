@@ -4,7 +4,6 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.example.duochat.model.domain.Message
 
 @Entity(
     tableName = "messages",
@@ -28,12 +27,3 @@ data class MessageEntity(
     val userId: Long,
     val read: Boolean
 )
-
-fun MessageEntity.toDomain(): Message =
-    Message(
-        id = id,
-        text = text,
-        time = time,
-        userId = userId,
-        read = read
-    )

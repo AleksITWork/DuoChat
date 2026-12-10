@@ -30,8 +30,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.duochat.R
-import com.example.duochat.model.domain.toListItemUi
-import com.example.duochat.model.domain.toUi
+import com.example.duochat.model.mapper.toListItemUi
+import com.example.duochat.model.mapper.toUi
 import com.example.duochat.template.UnifiedChatItem
 import com.example.duochat.template.UnifiedIconButton
 import com.example.duochat.template.UnifiedIndicator

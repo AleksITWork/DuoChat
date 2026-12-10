@@ -29,7 +29,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.duochat.R
-import com.example.duochat.model.domain.toUi
+import com.example.duochat.model.mapper.toUi
 import com.example.duochat.template.UnifiedAuthButton
 import com.example.duochat.template.UnifiedAvatar
 import com.example.duochat.template.UnifiedBackButton
