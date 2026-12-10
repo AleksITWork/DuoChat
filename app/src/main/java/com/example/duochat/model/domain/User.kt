@@ -1,5 +1,6 @@
 package com.example.duochat.model.domain
 
+import com.example.duochat.model.entity.UserEntity
 import com.example.duochat.model.ui.item.UserUi
 
 data class User(
@@ -16,3 +17,12 @@ fun User.toUi(): UserUi = UserUi(
     email = email,
     avatarUri = avatarUri
 )
+
+fun User.toEntity(): UserEntity =
+    UserEntity(
+        id = id,
+        lastName = lastName,
+        firstName = firstName,
+        email = email,
+        avatarUri = avatarUri
+    )

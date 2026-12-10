@@ -8,15 +8,6 @@ data class ChatWithInterlocutor(
     val interlocutor: User
 )
 
-fun ChatWithInterlocutor.toUi(): ChatUi = ChatUi(
-    id = chat.id,
-    meId = chat.meId,
-    interlocutor = interlocutor.toUi(),
-    messages = chat.messages.map {
-        it.toUi(chat.meId)
-    }
-)
-
 fun ChatWithInterlocutor.toListItemUi(): ChatListUi = ChatListUi(
     chatId = chat.id,
     fullName = interlocutor.toUi().fullName,
