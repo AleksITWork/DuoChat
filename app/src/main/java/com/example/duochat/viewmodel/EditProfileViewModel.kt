@@ -1,5 +1,6 @@
 package com.example.duochat.viewmodel
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.duochat.model.ui.state.EditProfileUiState
@@ -11,6 +12,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -22,36 +24,36 @@ class EditProfileViewModel @Inject constructor(
     val uiState: StateFlow<EditProfileUiState> = _uiState.asStateFlow()
 
     init {
-        loadProfile()
+        loadUserProfile()
     }
 
-    private fun loadProfile() {
+    private fun loadUserProfile() {
         viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    loading = true
-                )
-            }
-
-            userRepository.getCurrentUser()
-                .onFailure { exception ->
+            userRepository.observeCurrentUser()
+                .catch { exception ->
                     _uiState.update {
                         it.copy(
                             loading = false,
-                            error = exception.message ?: "Ошибка загрузки профиля"
+                            error = exception.message ?: "Ошибка загрузки данных профиля"
                         )
                     }
                 }
-                .onSuccess { user ->
-                    _uiState.update {
-                        it.copy(
-                            loading = false,
-                            user = user,
-                            firstName = user.firstName,
-                            lastName = user.lastName,
-                            email = user.email,
-                            isInitialize = true
-                        )
+                .collect { user ->
+                    if (user == null) return@collect
+
+                    _uiState.update { state ->
+                        if (!state.isInitialize) {
+                            state.copy(
+                                user = user,
+                                firstName = user.firstName,
+                                lastName = user.lastName,
+                                email = user.email,
+                                loading = false,
+                                isInitialize = true
+                            )
+                        } else {
+                            state.copy(user = user)
+                        }
                     }
                 }
         }
@@ -84,11 +86,21 @@ class EditProfileViewModel @Inject constructor(
         }
     }
 
+    fun onImageSelected(uri: Uri) {
+        _uiState.update {
+            it.copy(
+                selectedImageUri = uri,
+                error = null
+            )
+        }
+    }
+
     fun onSave() {
         val state = _uiState.value
         val lastName = state.lastName
         val firstName = state.firstName
         val email = state.email
+        val avatarUri = state.selectedImageUri
 
         var isValidated = validateOnBlank(
             lastName, firstName, email
@@ -126,14 +138,16 @@ class EditProfileViewModel @Inject constructor(
             }
 
             userRepository.updateProfile(
-                firstName = state.firstName,
-                lastName = state.lastName,
-                email = state.email
+                lastName = lastName,
+                firstName = firstName,
+                email = email,
+                avatarUri = avatarUri
             ).onSuccess {
                 _uiState.update {
                     it.copy(
                         loading = false,
-                        isSaved = true
+                        isSaved = true,
+                        selectedImageUri = null
                     )
                 }
             }.onFailure { exception ->

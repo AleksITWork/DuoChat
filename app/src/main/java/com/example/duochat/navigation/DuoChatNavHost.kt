@@ -176,7 +176,7 @@ fun DuoChatNavHost() {
                     onBack = {
                         navController.popBackStack()
                     },
-                    onSaved = {
+                    onSave = {
                         navController.popBackStack()
                     }
                 )

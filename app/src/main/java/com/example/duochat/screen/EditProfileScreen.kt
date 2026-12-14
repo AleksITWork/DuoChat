@@ -1,5 +1,8 @@
 package com.example.duochat.screen
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,9 +12,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBox
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -24,15 +29,17 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.duochat.R
-import com.example.duochat.model.domain.toUi
+import com.example.duochat.model.mapper.toUi
 import com.example.duochat.template.UnifiedAuthButton
 import com.example.duochat.template.UnifiedAvatar
 import com.example.duochat.template.UnifiedBackButton
 import com.example.duochat.template.UnifiedErrorText
+import com.example.duochat.template.UnifiedIconButton
 import com.example.duochat.template.UnifiedIndicator
 import com.example.duochat.template.UnifiedOutlinedTextField
-import com.example.duochat.template.UnifiedUserFullNameText
+import com.example.duochat.template.UnifiedTextWithCard
 import com.example.duochat.ui.theme.avatarSizeLarge
+import com.example.duochat.ui.theme.iconButtonSizeMedium
 import com.example.duochat.ui.theme.spacingLarge
 import com.example.duochat.ui.theme.spacingSmall
 import com.example.duochat.viewmodel.EditProfileViewModel
@@ -41,14 +48,22 @@ import com.example.duochat.viewmodel.EditProfileViewModel
 fun EditProfileScreen(
     viewModel: EditProfileViewModel = hiltViewModel(),
     onBack: () -> Unit,
-    onSaved: () -> Unit
+    onSave: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(uiState.isSaved) {
         if (uiState.isSaved) {
             viewModel.onSavedHandled()
-            onSaved()
+            onSave()
+        }
+    }
+
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let {
+            viewModel.onImageSelected(it)
         }
     }
 
@@ -107,8 +122,7 @@ fun EditProfileScreen(
             return@Scaffold
         }
 
-        val user = uiState.user ?: return@Scaffold
-        val userUi = user.toUi()
+        val user = uiState.user?.toUi() ?: return@Scaffold
 
         Column(
             modifier = Modifier
@@ -119,11 +133,28 @@ fun EditProfileScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
-            UnifiedAvatar(
-                fullName = userUi.fullName,
-                uri = userUi.avatarUri,
-                size = avatarSizeLarge
-            )
+            Box(
+                modifier = Modifier
+                    .size(avatarSizeLarge),
+                contentAlignment = Alignment.BottomEnd
+            ) {
+                val uri = uiState.selectedImageUri?.toString() ?: user.avatarUri
+
+                UnifiedAvatar(
+                    fullName = user.fullName,
+                    uri = uri,
+                    size = avatarSizeLarge
+                )
+
+                UnifiedIconButton(
+                    onClick = {
+                        imagePickerLauncher.launch("image/*")
+                    },
+                    buttonSize = iconButtonSizeMedium,
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Выбрать фото"
+                )
+            }
 
             Spacer(
                 modifier = Modifier
@@ -132,9 +163,9 @@ fun EditProfileScreen(
                     )
             )
 
-            UnifiedUserFullNameText(
-                null,
-                "ID = ${userUi.id}"
+            UnifiedTextWithCard(
+                text = "ID = ${user.id}",
+                onClick = null
             )
 
             Spacer(

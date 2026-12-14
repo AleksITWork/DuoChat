@@ -34,4 +34,7 @@
     <string name="edit_profile_button_text">Редактировать профиль</string>
     <string name="exit_account_button_text">Выйти из аккаунта</string>
     <string name="apply_edit_profile_button_text">Изменить данные</string>
+
+    <string name="no_chats_found">Чаты не найдены</string>
+    <string name="no_messages_found">Сообщений нет</string>
 </resources>

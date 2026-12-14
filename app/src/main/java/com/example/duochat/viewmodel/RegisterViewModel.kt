@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.duochat.model.ui.state.RegisterUiState
 import com.example.duochat.repository.AuthRepository
-import com.example.duochat.repository.UserRepository
+import com.example.duochat.repository.UserRemoteDataSource
 import com.example.duochat.util.validateOnBlank
 import com.example.duochat.util.validateOnEmail
 import com.example.duochat.util.validateOnPassword
@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class RegisterViewModel @Inject constructor(
     private val authRepository: AuthRepository,
-    private val userRepository: UserRepository
+    private val userRepository: UserRemoteDataSource
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
@@ -128,7 +128,7 @@ class RegisterViewModel @Inject constructor(
                     }
                 }
                 .onSuccess {
-                    userRepository.createProfile(
+                    userRepository.pushProfileCreate(
                         lastName = lastName,
                         firstName = firstName,
                         email = email

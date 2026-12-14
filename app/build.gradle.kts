@@ -40,6 +40,10 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    annotationProcessor(libs.androidx.room.compiler)
+    ksp(libs.androidx.room.room.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.kotlin.metadata.jvm)
     implementation(libs.hilt.android)

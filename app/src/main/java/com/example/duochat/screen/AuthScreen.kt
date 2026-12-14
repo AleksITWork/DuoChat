@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.duochat.R
 import com.example.duochat.template.UnifiedAuthButton
 import com.example.duochat.template.UnifiedErrorText
+import com.example.duochat.template.UnifiedIndicator
 import com.example.duochat.template.UnifiedLogo
 import com.example.duochat.template.UnifiedNavigationButton
 import com.example.duochat.template.UnifiedOutlinedTextField
@@ -41,6 +42,16 @@ fun AuthScreen(
     onRegister: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    if (uiState.checkingSession) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            UnifiedIndicator()
+        }
+        return
+    }
 
     LaunchedEffect(uiState.navigateToChatList) {
         if (uiState.navigateToChatList) {

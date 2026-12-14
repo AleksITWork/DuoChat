@@ -1,5 +1,6 @@
 package com.example.duochat.model.ui.state
 
+import android.net.Uri
 import com.example.duochat.model.domain.User
 
 data class EditProfileUiState(
@@ -7,6 +8,7 @@ data class EditProfileUiState(
     val lastName: String = "",
     val email: String = "",
     val user: User? = null,
+    val selectedImageUri: Uri? = null,
     val loading: Boolean = false,
     val error: String? = null,
     val isSaved: Boolean = false,

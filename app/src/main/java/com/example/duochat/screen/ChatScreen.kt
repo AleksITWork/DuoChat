@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.Scaffold
@@ -24,14 +25,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.duochat.R
-import com.example.duochat.model.domain.toUi
+import com.example.duochat.model.mapper.toUi
 import com.example.duochat.template.UnifiedAvatar
 import com.example.duochat.template.UnifiedBackButton
 import com.example.duochat.template.UnifiedIconButton
 import com.example.duochat.template.UnifiedIndicator
 import com.example.duochat.template.UnifiedMessage
 import com.example.duochat.template.UnifiedTextBox
-import com.example.duochat.template.UnifiedUserFullNameText
+import com.example.duochat.template.UnifiedTextWithCard
 import com.example.duochat.ui.theme.avatarSizeMedium
 import com.example.duochat.ui.theme.iconButtonSizeMedium
 import com.example.duochat.ui.theme.spacingMedium
@@ -46,6 +47,7 @@ fun ChatScreen(
     onOpenProfile: (Long) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val listState = rememberLazyListState()
 
     val chat = uiState.chat
     val user = uiState.user?.toUi()
@@ -88,26 +90,42 @@ fun ChatScreen(
                 modifier = Modifier
                     .fillMaxSize(),
             ) {
-                LazyColumn(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    reverseLayout = true,
-                    contentPadding = PaddingValues(
-                        horizontal = spacingMedium,
-                        vertical = spacingSmall
+                if (chat.messages.isEmpty()) {
+                    UnifiedTextWithCard(
+                        text = stringResource(
+                            id = R.string.no_messages_found
+                        ),
+                        onClick = null
                     )
-                ) {
-                    items(chat.messages) { message ->
-                        val messageUi = message.toUi(
-                            currentUserId = user.id
+                } else {
+                    LazyColumn(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        state = listState,
+                        reverseLayout = true,
+                        contentPadding = PaddingValues(
+                            horizontal = spacingMedium,
+                            vertical = spacingSmall
                         )
+                    ) {
+                        items(
+                            items = chat.messages,
+                            key = {
+                                it.id
+                            }
+                        ) { message ->
+                            val messageUi = message.toUi(
+                                currentUserId = chat.meId
+                            )
 
-                        UnifiedMessage(
-                            messageText = messageUi.text,
-                            time = messageUi.time,
-                            messageOwner = messageUi.owner
-                        )
+                            UnifiedMessage(
+                                messageText = messageUi.text,
+                                time = messageUi.time,
+                                messageOwner = messageUi.owner,
+                                isRead = messageUi.read
+                            )
+                        }
                     }
                 }
 
@@ -162,11 +180,11 @@ fun ChatScreen(
                         .weight(1f)
                 )
 
-                UnifiedUserFullNameText(
+                UnifiedTextWithCard(
+                    text = user.fullName,
                     onClick = {
                         onOpenProfile(user.id)
-                    },
-                    fullName = user.fullName
+                    }
                 )
             }
         }
