@@ -1,8 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    id("com.google.devtools.ksp")
-    id("com.google.dagger.hilt.android")
+    alias(libs.plugins.android.hilt)
+    alias(libs.plugins.kotlin.ksp)
 }
 
 android {
@@ -40,10 +40,12 @@ android {
 }
 
 dependencies {
+    implementation(libs.aws.kotlin.sts)
+    implementation(libs.aws.kotlin.s3)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     annotationProcessor(libs.androidx.room.compiler)
-    ksp(libs.androidx.room.room.compiler)
+    ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.kotlin.metadata.jvm)
     implementation(libs.hilt.android)
