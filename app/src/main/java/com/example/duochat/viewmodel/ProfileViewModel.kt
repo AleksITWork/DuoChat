@@ -10,6 +10,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -22,31 +23,25 @@ class ProfileViewModel @Inject constructor(
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
     init {
-        loadProfile()
+        loadUserProfile()
     }
 
-    private fun loadProfile() {
+    private fun loadUserProfile() {
         viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    loading = true
-                )
-            }
-
-            userRepository.getCurrentUser()
-                .onSuccess { user ->
-                    _uiState.update {
-                        it.copy(
-                            loading = false,
-                            user = user
-                        )
-                    }
-                }
-                .onFailure { exception ->
+            userRepository.observeCurrentUser()
+                .catch { exception ->
                     _uiState.update {
                         it.copy(
                             loading = false,
                             error = exception.message ?: "Ошибка загрузки профиля"
+                        )
+                    }
+                }
+                .collect { user ->
+                    _uiState.update {
+                        it.copy(
+                            loading = false,
+                            user = user
                         )
                     }
                 }

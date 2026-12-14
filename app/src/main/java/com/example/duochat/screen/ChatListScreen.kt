@@ -51,24 +51,23 @@ fun ChatListScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // Перезагрузка экрана при каждом возвращении
+    LaunchedEffect(uiState.navigateToSearch) {
+        if (uiState.navigateToSearch) {
+            viewModel.onSearchHandled()
+            onSearch()
+        }
+    }
+
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                viewModel.onRefresh()
+                viewModel.refresh()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
-        }
-    }
-
-    LaunchedEffect(uiState.navigateToSearch) {
-        if (uiState.navigateToSearch) {
-            viewModel.onSearchHandled()
-            onSearch()
         }
     }
 

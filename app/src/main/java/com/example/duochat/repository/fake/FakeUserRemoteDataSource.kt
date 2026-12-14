@@ -2,12 +2,12 @@ package com.example.duochat.repository.fake
 
 import android.net.Uri
 import com.example.duochat.model.domain.User
-import com.example.duochat.repository.UserRepository
+import com.example.duochat.repository.UserRemoteDataSource
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class FakeUserRepository @Inject constructor() : UserRepository {
+class FakeUserRemoteDataSource @Inject constructor() : UserRemoteDataSource {
 
     // Источник истины для пользователей
     private val users = mutableMapOf(
@@ -29,15 +29,15 @@ class FakeUserRepository @Inject constructor() : UserRepository {
 
     private var currentUserId: Long = 1L
 
-    override suspend fun getCurrentUser(): Result<User> = runCatching {
+    override suspend fun fetchCurrentUser(): Result<User> = runCatching {
         users[currentUserId] ?: error("Текущий пользователь не найден")
     }
 
-    override suspend fun getUserById(userId: Long): Result<User> = runCatching {
+    override suspend fun fetchUserById(userId: Long): Result<User> = runCatching {
         users[userId] ?: error("Пользователь с id=$userId не найден")
     }
 
-    override suspend fun searchUsers(query: String): Result<List<User>> = runCatching {
+    override suspend fun fetchUsers(userId: Long): Result<List<User>> = runCatching {
         val current = users[currentUserId]
 
         users.values
@@ -45,11 +45,11 @@ class FakeUserRepository @Inject constructor() : UserRepository {
                 it.id != current?.id
             }
             .filter { user ->
-                query.isBlank() || user.id.toString() == query
+                user.id == userId
             }
     }
 
-    override suspend fun updateProfile(
+    override suspend fun pushProfile(
         firstName: String,
         lastName: String,
         email: String,
@@ -65,15 +65,14 @@ class FakeUserRepository @Inject constructor() : UserRepository {
         )
     }
 
-    override suspend fun createProfile(
+    override suspend fun pushProfileCreate(
         firstName: String,
         lastName: String,
         email: String,
         avatarUri: Uri?
-    ): Result<Unit> = runCatching {
+    ): Result<User> = runCatching {
         val newId = (users.keys.maxOrNull() ?: 0) + 1
-
-        users[newId] = User(
+        val user = User(
             id = newId,
             firstName = firstName,
             lastName = lastName,
@@ -81,6 +80,8 @@ class FakeUserRepository @Inject constructor() : UserRepository {
             avatarUri = avatarUri?.toString()
         )
 
+        users[newId] = user
         currentUserId = newId
+        user
     }
 }

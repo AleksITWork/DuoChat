@@ -12,6 +12,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -23,36 +24,36 @@ class EditProfileViewModel @Inject constructor(
     val uiState: StateFlow<EditProfileUiState> = _uiState.asStateFlow()
 
     init {
-        loadProfile()
+        loadUserProfile()
     }
 
-    private fun loadProfile() {
+    private fun loadUserProfile() {
         viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    loading = true
-                )
-            }
-
-            userRepository.getCurrentUser()
-                .onFailure { exception ->
+            userRepository.observeCurrentUser()
+                .catch { exception ->
                     _uiState.update {
                         it.copy(
                             loading = false,
-                            error = exception.message ?: "Ошибка загрузки профиля"
+                            error = exception.message ?: "Ошибка загрузки данных профиля"
                         )
                     }
                 }
-                .onSuccess { user ->
-                    _uiState.update {
-                        it.copy(
-                            loading = false,
-                            user = user,
-                            firstName = user.firstName,
-                            lastName = user.lastName,
-                            email = user.email,
-                            isInitialize = true
-                        )
+                .collect { user ->
+                    if (user == null) return@collect
+
+                    _uiState.update { state ->
+                        if (!state.isInitialize) {
+                            state.copy(
+                                user = user,
+                                firstName = user.firstName,
+                                lastName = user.lastName,
+                                email = user.email,
+                                loading = false,
+                                isInitialize = true
+                            )
+                        } else {
+                            state.copy(user = user)
+                        }
                     }
                 }
         }

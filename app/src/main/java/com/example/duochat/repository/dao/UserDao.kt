@@ -14,8 +14,17 @@ interface UserDao {
     @Query("SELECT * FROM users WHERE id = :id")
     suspend fun getById(id: Long): UserEntity?
 
+    @Query("SELECT * FROM users WHERE uid = :uid")
+    fun observeByUid(uid: String): Flow<UserEntity?>
+
+    @Query("SELECT * FROM users WHERE uid = :uid")
+    suspend fun getByUid(uid: String): UserEntity?
+
     @Query("SELECT * FROM users WHERE id != :excludeId AND id = :id")
-    fun observeSearch(id: Long, excludeId: Long): Flow<List<UserEntity>>
+    suspend fun searchSync(id: Long, excludeId: Long): List<UserEntity>
+
+    @Query("SELECT * FROM users WHERE id != :excludeId AND id = :userId")
+    fun observeSearch(userId: Long, excludeId: Long): Flow<List<UserEntity>>
 
     @Upsert
     suspend fun upsertAll(users: List<UserEntity>)

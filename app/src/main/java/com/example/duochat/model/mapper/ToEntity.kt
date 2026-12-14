@@ -24,9 +24,10 @@ fun Message.toEntity(chatId: Long): MessageEntity =
         read = read
     )
 
-fun User.toEntity(): UserEntity =
+fun User.toEntity(uid: String? = null): UserEntity =
     UserEntity(
         id = id,
+        uid = uid,
         lastName = lastName,
         firstName = firstName,
         email = email,

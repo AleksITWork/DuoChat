@@ -6,10 +6,14 @@ import com.example.duochat.model.ui.state.ChatListUiState
 import com.example.duochat.repository.ChatRepository
 import com.example.duochat.repository.UserRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -22,50 +26,6 @@ class ChatListViewModel @Inject constructor(
     val uiState: StateFlow<ChatListUiState> = _uiState.asStateFlow()
 
     init {
-        loadChats()
-    }
-
-    private fun loadChats() {
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    loading = true
-                )
-            }
-            userRepository.getCurrentUser()
-                .onFailure { exception ->
-                    _uiState.update {
-                        it.copy(
-                            loading = false,
-                            error = exception.message ?: "Пользователь не авторизован"
-                        )
-                    }
-                }
-                .onSuccess { me ->
-                    chatRepository.getChatsWithInterlocutors(
-                        userId = me.id
-                    )
-                        .onSuccess { chats ->
-                            _uiState.update {
-                                it.copy(
-                                    loading = false,
-                                    chats = chats
-                                )
-                            }
-                        }
-                        .onFailure { exception ->
-                            _uiState.update {
-                                it.copy(
-                                    loading = false,
-                                    error = exception.message ?: "Ошибка загрузки чатов"
-                                )
-                            }
-                        }
-                }
-        }
-    }
-
-    fun onRefresh() {
         loadChats()
     }
 
@@ -82,6 +42,37 @@ class ChatListViewModel @Inject constructor(
             it.copy(
                 navigateToSearch = false
             )
+        }
+    }
+
+    fun refresh() {
+        loadChats()
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun loadChats() {
+        viewModelScope.launch {
+            userRepository.observeCurrentUser()
+                .filterNotNull()
+                .flatMapLatest { user ->
+                    chatRepository.observeChatsWithInterlocutors(user.id)
+                }
+                .catch { exception ->
+                    _uiState.update {
+                        it.copy(
+                            loading = false,
+                            error = exception.message ?: "Ошибка загрузки чатов"
+                        )
+                    }
+                }
+                .collect { chats ->
+                    _uiState.update {
+                        it.copy(
+                            loading = false,
+                            chats = chats
+                        )
+                    }
+                }
         }
     }
 }

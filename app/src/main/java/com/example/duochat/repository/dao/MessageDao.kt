@@ -1,6 +1,7 @@
 package com.example.duochat.repository.dao
 
 import androidx.room.Dao
+import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Upsert
 import com.example.duochat.model.entity.MessageEntity
@@ -9,7 +10,10 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface MessageDao {
     @Query("SELECT * FROM messages WHERE chatId = :chatId ORDER BY time ASC")
-    fun observeByChat(chatId: Long): Flow<List<MessageEntity>>
+    fun observeByChatId(chatId: Long): Flow<List<MessageEntity>>
+
+    @Query("SELECT * FROM messages WHERE chatId = :chatId ORDER BY time ASC")
+    suspend fun getByChatId(chatId: Long): List<MessageEntity>
 
     @Upsert
     suspend fun upsertAll(messages: List<MessageEntity>)
