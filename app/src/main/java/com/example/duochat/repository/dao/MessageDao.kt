@@ -1,7 +1,6 @@
 package com.example.duochat.repository.dao
 
 import androidx.room.Dao
-import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Upsert
 import com.example.duochat.model.entity.MessageEntity
@@ -20,4 +19,7 @@ interface MessageDao {
 
     @Query("UPDATE messages SET read = 1 WHERE chatId = :chatId AND id IN (:ids)")
     suspend fun markAsRead(chatId: Long, ids: List<Long>)
+
+    @Query("DELETE FROM messages")
+    suspend fun deleteAll()
 }

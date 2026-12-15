@@ -6,7 +6,6 @@ import com.example.duochat.model.domain.User
 data class EditProfileUiState(
     val firstName: String = "",
     val lastName: String = "",
-    val email: String = "",
     val user: User? = null,
     val selectedImageUri: Uri? = null,
     val loading: Boolean = false,

@@ -4,12 +4,15 @@ import com.example.duochat.repository.AuthRepository
 import com.example.duochat.repository.ChatRepository
 import com.example.duochat.repository.MessageRepository
 import com.example.duochat.repository.SessionRepository
+import com.example.duochat.repository.StorageRepository
 import com.example.duochat.repository.UserRepository
 import com.example.duochat.repository.fake.FakeAuthRepository
+import com.example.duochat.repository.firebase.FirebaseAuthRepository
 import com.example.duochat.repository.room.RoomChatRepository
 import com.example.duochat.repository.room.RoomMessageRepository
 import com.example.duochat.repository.room.RoomUserRepository
 import com.example.duochat.repository.session.SharedPrefs
+import com.example.duochat.repository.supabase.SupabaseStorageRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -22,7 +25,7 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindAuthRepository(
-        implements: FakeAuthRepository
+        implements: FirebaseAuthRepository
     ): AuthRepository
 
     @Binds
@@ -48,4 +51,10 @@ abstract class RepositoryModule {
     abstract fun bindSessionRepository(
         implements: SharedPrefs
     ): SessionRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindStorageRepository(
+        impl: SupabaseStorageRepository
+    ): StorageRepository
 }

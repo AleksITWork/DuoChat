@@ -3,9 +3,9 @@ package com.example.duochat.di
 import com.example.duochat.repository.ChatRemoteDataSource
 import com.example.duochat.repository.MessageRemoteDataSource
 import com.example.duochat.repository.UserRemoteDataSource
-import com.example.duochat.repository.fake.FakeChatRemoteDataSource
-import com.example.duochat.repository.fake.FakeMessageRemoteDataSource
-import com.example.duochat.repository.fake.FakeUserRemoteDataSource
+import com.example.duochat.repository.firebase.FirebaseChatRemoteDataSource
+import com.example.duochat.repository.firebase.FirebaseMessageRemoteDataSource
+import com.example.duochat.repository.firebase.FirebaseUserRemoteDataSource
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -17,13 +17,13 @@ import javax.inject.Singleton
 abstract class RemoteModule {
     @Binds
     @Singleton
-    abstract fun bindUserRemote(impl: FakeUserRemoteDataSource): UserRemoteDataSource
+    abstract fun bindUserRemote(impl: FirebaseUserRemoteDataSource): UserRemoteDataSource
 
     @Binds
     @Singleton
-    abstract fun bindChatRemote(impl: FakeChatRemoteDataSource): ChatRemoteDataSource
+    abstract fun bindChatRemote(impl: FirebaseChatRemoteDataSource): ChatRemoteDataSource
 
     @Binds
     @Singleton
-    abstract fun bindMessageRemote(impl: FakeMessageRemoteDataSource): MessageRemoteDataSource
+    abstract fun bindMessageRemote(impl: FirebaseMessageRemoteDataSource): MessageRemoteDataSource
 }

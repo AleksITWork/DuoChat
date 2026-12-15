@@ -17,7 +17,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Email
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -79,13 +78,6 @@ fun EditProfileScreen(
     )
     val firstNamePlaceholderText = stringResource(
         id = R.string.first_name_enter_placeholder
-    )
-
-    val emailLabelText = stringResource(
-        id = R.string.email_placeholder
-    )
-    val emailPlaceholderText = stringResource(
-        id = R.string.email_enter_placeholder
     )
 
     val applyEditAccountButtonText = stringResource(
@@ -201,24 +193,6 @@ fun EditProfileScreen(
                 leadingIcon = Icons.Default.AccountBox,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.PersonName
-                )
-            )
-
-            Spacer(
-                modifier = Modifier
-                    .height(
-                        spacingSmall
-                    )
-            )
-
-            UnifiedOutlinedTextField(
-                value = uiState.email,
-                onValueChanged = viewModel::onEmailChanged,
-                labelText = emailLabelText,
-                placeholderText = emailPlaceholderText,
-                leadingIcon = Icons.Default.Email,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Email
                 )
             )
 

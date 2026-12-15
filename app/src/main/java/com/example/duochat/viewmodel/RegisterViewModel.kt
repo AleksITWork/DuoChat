@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.duochat.model.ui.state.RegisterUiState
 import com.example.duochat.repository.AuthRepository
-import com.example.duochat.repository.UserRemoteDataSource
+import com.example.duochat.repository.UserRepository
 import com.example.duochat.util.validateOnBlank
 import com.example.duochat.util.validateOnEmail
 import com.example.duochat.util.validateOnPassword
@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class RegisterViewModel @Inject constructor(
     private val authRepository: AuthRepository,
-    private val userRepository: UserRemoteDataSource
+    private val userRepository: UserRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
@@ -62,6 +62,9 @@ class RegisterViewModel @Inject constructor(
 
     fun onRegister() {
         val state = _uiState.value
+        val loading = state.loading
+
+        if (loading) return
 
         val lastName: String = state.lastName
         val firstName: String = state.firstName
@@ -128,10 +131,11 @@ class RegisterViewModel @Inject constructor(
                     }
                 }
                 .onSuccess {
-                    userRepository.pushProfileCreate(
-                        lastName = lastName,
+                    userRepository.createProfile(
                         firstName = firstName,
-                        email = email
+                        lastName = lastName,
+                        email = email,
+                        avatarUri = null
                     )
                         .onSuccess {
                             _uiState.update {
@@ -142,6 +146,7 @@ class RegisterViewModel @Inject constructor(
                             }
                         }
                         .onFailure { exception ->
+                            authRepository.logout()
                             _uiState.update {
                                 it.copy(
                                     loading = false,

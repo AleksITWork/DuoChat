@@ -22,4 +22,7 @@ interface ChatDao {
 
     @Upsert
     suspend fun upsertAll(chats: List<ChatEntity>)
+
+    @Query("DELETE FROM chats")
+    suspend fun deleteAll()
 }

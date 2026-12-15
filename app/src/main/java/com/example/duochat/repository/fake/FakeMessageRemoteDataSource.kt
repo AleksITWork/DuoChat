@@ -1,6 +1,5 @@
 package com.example.duochat.repository.fake
 
-import android.util.Log
 import com.example.duochat.model.domain.Message
 import com.example.duochat.repository.MessageRemoteDataSource
 import javax.inject.Inject
@@ -15,14 +14,14 @@ class FakeMessageRemoteDataSource @Inject constructor() : MessageRemoteDataSourc
                 id = 1L,
                 text = "Как дела?",
                 time = 1794238666316,
-                userId = 1,
+                user = 1,
                 read = true
             ),
             Message(
                 id = 2L,
                 text = "Узнаю насчет практики в Postgres Professional",
                 time = 1794238672316,
-                userId = 2,
+                user = 2,
                 read = false
             )
         )
@@ -40,13 +39,11 @@ class FakeMessageRemoteDataSource @Inject constructor() : MessageRemoteDataSourc
             it.id
         } ?: 0L) + 1L
 
-        Log.d("pushMessage", "$newId")
-
         val message = Message(
             id = newId,
             text = text,
             time = System.currentTimeMillis(),
-            userId = senderId,
+            user = senderId,
             read = true
         )
         list += message

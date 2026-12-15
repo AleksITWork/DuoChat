@@ -20,7 +20,7 @@ fun Message.toEntity(chatId: Long): MessageEntity =
         chatId = chatId,
         text = text,
         time = time,
-        userId = userId,
+        userId = user,
         read = read
     )
 
