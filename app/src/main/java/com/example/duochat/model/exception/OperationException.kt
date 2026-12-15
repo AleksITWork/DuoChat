@@ -7,3 +7,7 @@ open class OperationException(
 class SessionNotFound(
     message: String = "Активная сессия не найдена!"
 ) : OperationException(message)
+
+class UserNotFound(
+    message: String = "Пользователь не найден!"
+) : OperationException(message)

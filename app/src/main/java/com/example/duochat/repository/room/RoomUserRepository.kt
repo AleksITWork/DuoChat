@@ -4,9 +4,11 @@ import android.net.Uri
 import android.util.Log
 import com.example.duochat.model.domain.User
 import com.example.duochat.model.exception.SessionNotFound
+import com.example.duochat.model.exception.UserNotFound
 import com.example.duochat.model.mapper.toDomain
 import com.example.duochat.model.mapper.toEntity
 import com.example.duochat.repository.SessionRepository
+import com.example.duochat.repository.StorageRepository
 import com.example.duochat.repository.UserRemoteDataSource
 import com.example.duochat.repository.UserRepository
 import com.example.duochat.repository.dao.UserDao
@@ -23,7 +25,8 @@ import javax.inject.Singleton
 class RoomUserRepository @Inject constructor(
     private val userDao: UserDao,
     private val remote: UserRemoteDataSource,
-    private val session: SessionRepository
+    private val session: SessionRepository,
+    private val storageRepository: StorageRepository
 ) : UserRepository {
     override suspend fun getCurrentUser(): Result<User> {
         val uid = session.getUid()
@@ -94,12 +97,23 @@ class RoomUserRepository @Inject constructor(
         val uid = session.getUid()
             ?: return Result.failure(SessionNotFound())
 
+        val newAvatarUri = avatarUri?.let { uri ->
+            val userId = userDao.getByUid(
+                uid = uid
+            )?.id ?: return Result.failure(UserNotFound())
+
+            storageRepository.uploadAvatar(
+                userId = userId,
+                imageUri = uri
+            ).getOrThrow()
+        }
+
         // Remote -> Room
         return remote.pushProfile(
             lastName = lastName,
             firstName = firstName,
             email = email,
-            avatarUri = avatarUri
+            avatarUri = newAvatarUri
         )
             .onSuccess {
                 userDao.getByUid(uid)
@@ -110,7 +124,7 @@ class RoomUserRepository @Inject constructor(
                                         firstName = firstName,
                                         lastName = lastName,
                                         email = email,
-                                        avatarUri = avatarUri?.toString()
+                                        avatarUri = newAvatarUri
                                     )
                                 )
                         )
@@ -126,7 +140,7 @@ class RoomUserRepository @Inject constructor(
             firstName = firstName,
             lastName = lastName,
             email = email,
-            avatarUri = avatarUri
+            avatarUri = avatarUri.toString()
         )
             .onSuccess { user ->
                 val uid = session.getUid()
@@ -148,9 +162,6 @@ class RoomUserRepository @Inject constructor(
                 runCatching {
                     getCurrentUser()
                 }
-                    .onFailure {
-                        Log.w("UserRepository", "search sync failed", it)
-                    }
             }
             .map {
                 it?.toDomain()
@@ -159,8 +170,7 @@ class RoomUserRepository @Inject constructor(
     }
 
     override fun observeSearch(userId: Long): Flow<List<User>> {
-        val excludeId = session.getUid()
-            ?.toLongOrNull() ?: 0L
+        val excludeId = 1L
 
         return userDao.observeSearch(
             userId = userId,
@@ -178,9 +188,6 @@ class RoomUserRepository @Inject constructor(
                         }
                     )
                 }
-                    .onFailure {
-                        Log.w("UserRepository", "search sync failed", it)
-                    }
             }
             .map {
                 list -> list.map {

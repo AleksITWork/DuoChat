@@ -41,9 +41,6 @@ class RoomChatRepository @Inject constructor(
         runCatching {
             syncChats(userId)
         }
-            .onFailure {
-                Log.w("ChatRepository", "syncChats($userId) failed", it)
-            }
         return runCatching {
             chatDao.getByUserId(userId).map {
                 buildAggregate(it)
@@ -57,9 +54,6 @@ class RoomChatRepository @Inject constructor(
         runCatching {
             syncChat(chatId)
         }
-            .onFailure {
-                Log.w("ChatRepository", "syncChat($chatId) failed", it)
-            }
         return runCatching {
             val chat = chatDao.getByChatId(chatId)
                 ?: error("Чат $chatId не найден")
@@ -112,9 +106,6 @@ class RoomChatRepository @Inject constructor(
                 runCatching {
                     syncChats(userId)
                 }
-                    .onFailure {
-                        Log.w("ChatRepository", "syncChats($userId) failed", it)
-                    }
             }
             .map {
                 list -> list.map {

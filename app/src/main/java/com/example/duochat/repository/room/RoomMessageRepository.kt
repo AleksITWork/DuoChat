@@ -27,9 +27,6 @@ class RoomMessageRepository @Inject constructor(
         runCatching {
             syncMessages(chatId)
         }
-            .onFailure {
-                Log.w("MessageRepository", "syncMessages($chatId) failed", it)
-            }
         return runCatching {
             messageDao.getByChatId(chatId).map {
                 it.toDomain()
@@ -74,9 +71,6 @@ class RoomMessageRepository @Inject constructor(
                 runCatching {
                     syncMessages(chatId)
                 }
-                    .onFailure {
-                        Log.w("MessageRepository", "syncMessages($chatId) failed", it)
-                    }
             }
             .map {
                 list -> list.map {

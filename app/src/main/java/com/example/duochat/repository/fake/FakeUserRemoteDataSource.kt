@@ -1,6 +1,5 @@
 package com.example.duochat.repository.fake
 
-import android.net.Uri
 import com.example.duochat.model.domain.User
 import com.example.duochat.repository.UserRemoteDataSource
 import javax.inject.Inject
@@ -53,7 +52,7 @@ class FakeUserRemoteDataSource @Inject constructor() : UserRemoteDataSource {
         firstName: String,
         lastName: String,
         email: String,
-        avatarUri: Uri?
+        avatarUri: String?
     ): Result<Unit> = runCatching {
         val current = users[currentUserId] ?: error("Пользователь не найден")
 
@@ -61,7 +60,7 @@ class FakeUserRemoteDataSource @Inject constructor() : UserRemoteDataSource {
             firstName = firstName,
             lastName = lastName,
             email = email,
-            avatarUri = avatarUri?.toString()
+            avatarUri = avatarUri
         )
     }
 
@@ -69,7 +68,7 @@ class FakeUserRemoteDataSource @Inject constructor() : UserRemoteDataSource {
         firstName: String,
         lastName: String,
         email: String,
-        avatarUri: Uri?
+        avatarUri: String?
     ): Result<User> = runCatching {
         val newId = (users.keys.maxOrNull() ?: 0) + 1
         val user = User(
@@ -77,7 +76,7 @@ class FakeUserRemoteDataSource @Inject constructor() : UserRemoteDataSource {
             firstName = firstName,
             lastName = lastName,
             email = email,
-            avatarUri = avatarUri?.toString()
+            avatarUri = avatarUri
         )
 
         users[newId] = user
