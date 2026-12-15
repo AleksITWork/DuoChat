@@ -1,9 +1,8 @@
 package com.example.duochat.repository.room
 
-import android.util.Log
 import com.example.duochat.model.domain.Message
 import com.example.duochat.model.exception.SessionNotFound
-import com.example.duochat.model.mapper.toDomain
+import com.example.duochat.model.mapper.toMessageDomain
 import com.example.duochat.model.mapper.toEntity
 import com.example.duochat.repository.MessageRemoteDataSource
 import com.example.duochat.repository.MessageRepository
@@ -24,12 +23,9 @@ class RoomMessageRepository @Inject constructor(
     private val userRepository: UserRepository
 ) : MessageRepository {
     override suspend fun getMessages(chatId: Long): Result<List<Message>> {
-        runCatching {
-            syncMessages(chatId)
-        }
         return runCatching {
             messageDao.getByChatId(chatId).map {
-                it.toDomain()
+                it.toMessageDomain()
             }
         }
     }
@@ -74,7 +70,7 @@ class RoomMessageRepository @Inject constructor(
             }
             .map {
                 list -> list.map {
-                    it.toDomain()
+                    it.toMessageDomain()
                 }
             }
             .flowOn(Dispatchers.IO)

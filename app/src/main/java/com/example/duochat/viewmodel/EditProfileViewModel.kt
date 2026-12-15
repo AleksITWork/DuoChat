@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.example.duochat.model.ui.state.EditProfileUiState
 import com.example.duochat.repository.UserRepository
 import com.example.duochat.util.validateOnBlank
-import com.example.duochat.util.validateOnEmail
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,7 +46,6 @@ class EditProfileViewModel @Inject constructor(
                                 user = user,
                                 firstName = user.firstName,
                                 lastName = user.lastName,
-                                email = user.email,
                                 loading = false,
                                 isInitialize = true
                             )
@@ -77,15 +75,6 @@ class EditProfileViewModel @Inject constructor(
         }
     }
 
-    fun onEmailChanged(email: String) {
-        _uiState.update {
-            it.copy(
-                email = email,
-                error = null
-            )
-        }
-    }
-
     fun onImageSelected(uri: Uri) {
         _uiState.update {
             it.copy(
@@ -99,11 +88,10 @@ class EditProfileViewModel @Inject constructor(
         val state = _uiState.value
         val lastName = state.lastName
         val firstName = state.firstName
-        val email = state.email
         val avatarUri = state.selectedImageUri
 
-        var isValidated = validateOnBlank(
-            lastName, firstName, email
+        val isValidated = validateOnBlank(
+            lastName, firstName
         )
 
         // Валидация
@@ -111,19 +99,6 @@ class EditProfileViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     error = "Заполните все поля!"
-                )
-            }
-            return
-        }
-
-        isValidated = validateOnEmail(
-            email = email
-        )
-
-        if (!isValidated) {
-            _uiState.update {
-                it.copy(
-                    error = "Email-адрес не корректен!"
                 )
             }
             return
@@ -140,7 +115,6 @@ class EditProfileViewModel @Inject constructor(
             userRepository.updateProfile(
                 lastName = lastName,
                 firstName = firstName,
-                email = email,
                 avatarUri = avatarUri
             ).onSuccess {
                 _uiState.update {

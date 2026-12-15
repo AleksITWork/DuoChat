@@ -7,6 +7,7 @@ import com.example.duochat.repository.SessionRepository
 import com.example.duochat.repository.StorageRepository
 import com.example.duochat.repository.UserRepository
 import com.example.duochat.repository.fake.FakeAuthRepository
+import com.example.duochat.repository.firebase.FirebaseAuthRepository
 import com.example.duochat.repository.room.RoomChatRepository
 import com.example.duochat.repository.room.RoomMessageRepository
 import com.example.duochat.repository.room.RoomUserRepository
@@ -24,7 +25,7 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindAuthRepository(
-        implements: FakeAuthRepository
+        implements: FirebaseAuthRepository
     ): AuthRepository
 
     @Binds

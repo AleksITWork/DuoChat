@@ -28,4 +28,7 @@ interface UserDao {
 
     @Upsert
     suspend fun upsertAll(users: List<UserEntity>)
+
+    @Query("DELETE FROM users")
+    suspend fun deleteAll()
 }

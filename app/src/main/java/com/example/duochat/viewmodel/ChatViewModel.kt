@@ -9,14 +9,11 @@ import com.example.duochat.repository.ChatRepository
 import com.example.duochat.repository.MessageRepository
 import com.example.duochat.repository.UserRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -126,7 +123,7 @@ class ChatViewModel @Inject constructor(
 
         val toMark = messages
             .filter {
-                it.userId != me
+                it.user != me
                         && !it.read
                         && it.id !in markedAsRead
             }

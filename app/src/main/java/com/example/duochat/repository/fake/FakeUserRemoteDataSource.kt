@@ -52,7 +52,6 @@ class FakeUserRemoteDataSource @Inject constructor() : UserRemoteDataSource {
     override suspend fun pushProfile(
         firstName: String,
         lastName: String,
-        email: String,
         avatarUri: String?
     ): Result<Unit> = runCatching {
         val current = users[currentUserId] ?: throw UserNotFound()
@@ -60,7 +59,6 @@ class FakeUserRemoteDataSource @Inject constructor() : UserRemoteDataSource {
         users[currentUserId] = current.copy(
             firstName = firstName,
             lastName = lastName,
-            email = email,
             avatarUri = avatarUri
         )
     }

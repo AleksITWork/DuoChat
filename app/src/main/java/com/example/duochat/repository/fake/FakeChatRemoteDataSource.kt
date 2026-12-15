@@ -30,7 +30,7 @@ class FakeChatRemoteDataSource @Inject constructor(): ChatRemoteDataSource {
             }.toList()
     }
 
-    override suspend fun fetchChat(chatId: Long): Result<Chat> = runCatching {
+    override suspend fun fetchChat(chatId: Long, userId: Long): Result<Chat> = runCatching {
         chats.getValue(chatId)
     }
 

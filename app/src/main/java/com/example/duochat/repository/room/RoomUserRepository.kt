@@ -1,11 +1,10 @@
 package com.example.duochat.repository.room
 
 import android.net.Uri
-import android.util.Log
 import com.example.duochat.model.domain.User
 import com.example.duochat.model.exception.SessionNotFound
 import com.example.duochat.model.exception.UserNotFound
-import com.example.duochat.model.mapper.toDomain
+import com.example.duochat.model.mapper.toUserDomain
 import com.example.duochat.model.mapper.toEntity
 import com.example.duochat.repository.SessionRepository
 import com.example.duochat.repository.StorageRepository
@@ -35,7 +34,7 @@ class RoomUserRepository @Inject constructor(
         // Room
         userDao.getByUid(uid)
             ?.let {
-                return Result.success(it.toDomain())
+                return Result.success(it.toUserDomain())
             }
 
         // Remote -> Room
@@ -52,7 +51,7 @@ class RoomUserRepository @Inject constructor(
     override suspend fun getUserById(userId: Long): Result<User> {
         userDao.getById(userId)
             ?.let {
-                return Result.success(it.toDomain())
+                return Result.success(it.toUserDomain())
             }
         return remote.fetchUserById(
             userId = userId
@@ -86,13 +85,13 @@ class RoomUserRepository @Inject constructor(
                 userDao.searchSync(
                     userId, excludeId
                 ).map {
-                    it.toDomain()
+                    it.toUserDomain()
                 }
             }
     }
 
     override suspend fun updateProfile(
-        firstName: String, lastName: String, email: String, avatarUri: Uri?
+        firstName: String, lastName: String, avatarUri: Uri?
     ): Result<Unit> {
         val uid = session.getUid()
             ?: return Result.failure(SessionNotFound())
@@ -112,7 +111,6 @@ class RoomUserRepository @Inject constructor(
         return remote.pushProfile(
             lastName = lastName,
             firstName = firstName,
-            email = email,
             avatarUri = newAvatarUri
         )
             .onSuccess {
@@ -123,7 +121,6 @@ class RoomUserRepository @Inject constructor(
                                     entity.copy(
                                         firstName = firstName,
                                         lastName = lastName,
-                                        email = email,
                                         avatarUri = newAvatarUri
                                     )
                                 )
@@ -164,7 +161,7 @@ class RoomUserRepository @Inject constructor(
                 }
             }
             .map {
-                it?.toDomain()
+                it?.toUserDomain()
             }
             .flowOn(Dispatchers.IO)
     }
@@ -191,7 +188,7 @@ class RoomUserRepository @Inject constructor(
             }
             .map {
                 list -> list.map {
-                    it.toDomain()
+                    it.toUserDomain()
                 }
             }
             .flowOn(Dispatchers.IO)

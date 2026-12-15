@@ -17,7 +17,7 @@ fun ChatWithInterlocutor.toListItemUi(): ChatListUi =
             it.time
         }?.text ?: "",
         unreadCount = chat.messages.count {
-            it.userId == interlocutor.id && !it.read
+            it.user == interlocutor.id && !it.read
         }
     )
 
@@ -26,7 +26,7 @@ fun Message.toUi(currentUserId: Long): MessageUi =
         id = id,
         text = text,
         time = time,
-        owner = if (userId == currentUserId) MessageOwner.ME else MessageOwner.OTHER,
+        owner = if (user == currentUserId) MessageOwner.ME else MessageOwner.OTHER,
         read = read
     )
 

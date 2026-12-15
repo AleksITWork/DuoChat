@@ -1,12 +1,13 @@
 package com.example.duochat.repository.room
 
-import android.util.Log
 import com.example.duochat.model.domain.ChatWithInterlocutor
 import com.example.duochat.model.domain.User
 import com.example.duochat.model.entity.ChatEntity
 import com.example.duochat.model.exception.ChatNotFound
 import com.example.duochat.model.exception.SessionNotFound
-import com.example.duochat.model.mapper.toDomain
+import com.example.duochat.model.mapper.toUserDomain
+import com.example.duochat.model.mapper.toMessageDomain
+import com.example.duochat.model.mapper.toChatDomain
 import com.example.duochat.model.mapper.toEntity
 import com.example.duochat.repository.ChatRemoteDataSource
 import com.example.duochat.repository.ChatRepository
@@ -138,10 +139,10 @@ class RoomChatRepository @Inject constructor(
                         .map { user ->
                             user?.let {
                                 ChatWithInterlocutor(
-                                    chat = chat.toDomain(messages.map {
-                                        m -> m.toDomain()
+                                    chat = chat.toChatDomain(messages.map {
+                                        m -> m.toMessageDomain()
                                     }),
-                                    interlocutor = it.toDomain()
+                                    interlocutor = it.toUserDomain()
                                 )
                             }
                     }
@@ -159,9 +160,9 @@ class RoomChatRepository @Inject constructor(
             it.toEntity()
         })
 
-        for ((id, meId, otherId1) in remoteChats) {
+        for ((id, meId, otherId) in remoteChats) {
             val otherId = if (meId == userId) {
-                otherId1
+                otherId
             } else {
                 meId
             }
@@ -180,7 +181,14 @@ class RoomChatRepository @Inject constructor(
     }
 
     private suspend fun syncChat(chatId: Long) {
-        val remoteChat = chatRemote.fetchChat(chatId)
+        val meId = userRepository
+            .getCurrentUser()
+            .getOrThrow()
+            .id
+        val remoteChat = chatRemote.fetchChat(
+            chatId = chatId,
+            userId = meId
+        )
             .getOrThrow()
 
         chatDao.upsertAll(
@@ -205,11 +213,11 @@ class RoomChatRepository @Inject constructor(
     private suspend fun buildAggregate(chat: ChatEntity): ChatWithInterlocutor {
         val messages = messageDao.getByChatId(chat.id)
             .map {
-                it.toDomain()
+                it.toMessageDomain()
             }
 
         val interlocutor = userDao.getById(chat.otherId)
-            ?.toDomain()
+            ?.toUserDomain()
             ?: User(
                 id = chat.otherId,
                 lastName = "?",
@@ -219,7 +227,7 @@ class RoomChatRepository @Inject constructor(
             )
 
         return ChatWithInterlocutor(
-            chat = chat.toDomain(messages),
+            chat = chat.toChatDomain(messages),
             interlocutor = interlocutor
         )
     }
