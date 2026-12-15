@@ -2,6 +2,7 @@
 agp = "9.5.3"
 coilCompose = "3.7.0"
 coreKtx = "1.19.1"
+firebaseBom = "35.3.0"
 hiltAndroid = "2.61"
 hiltNavigationCompose = "1.4.0"
 junit = "4.13.2"
@@ -21,6 +22,8 @@ uiTextGoogleFonts = "1.13.1"
 materialIcons = "1.7.8"
 ksp = "2.3.12"
 secrets = "2.0.1"
+googleServices = "4.6.0"
+coroutinesPlayServices = "1.11.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -52,6 +55,10 @@ androidx-compose-material3-icons-core = { group = "androidx.compose.material", n
 androidx-compose-ui-text-google-fonts = { group = "androidx.compose.ui", name = "ui-text-google-fonts", version.ref = "uiTextGoogleFonts" }
 kotlin-metadata-jvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", version.ref = "kotlinMetadataJvm" }
 aws-kotlin-s3 = { module = "aws.sdk.kotlin:s3", version.ref = "s3" }
+firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
+firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
+firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
+kotlinx-coroutines-play-services = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-play-services", version.ref = "coroutinesPlayServices" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -59,3 +66,4 @@ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "ko
 android-hilt = { id = "com.google.dagger.hilt.android", version.ref = "hiltAndroid" }
 kotlin-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 kotlin-secrets = { id = "com.google.android.libraries.mapsplatform.secrets-gradle-plugin", version.ref = "secrets" }
+android-google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }

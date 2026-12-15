@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.android.hilt)
     alias(libs.plugins.kotlin.ksp)
     alias(libs.plugins.kotlin.secrets)
+    alias(libs.plugins.android.google.services)
 }
 
 android {
@@ -42,6 +43,10 @@ android {
 }
 
 dependencies {
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.aws.kotlin.s3)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
