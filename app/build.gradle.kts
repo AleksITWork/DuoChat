@@ -42,7 +42,6 @@ android {
 }
 
 dependencies {
-    implementation(libs.aws.kotlin.sts)
     implementation(libs.aws.kotlin.s3)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
@@ -54,7 +53,7 @@ dependencies {
     ksp(libs.hilt.android.compiler)
     implementation(libs.androidx.compose.material3.icons.core)
     implementation(libs.coil.compose)
-    implementation(libs.coil.network.ktor3)
+    implementation(libs.coil.network.okhttp)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
