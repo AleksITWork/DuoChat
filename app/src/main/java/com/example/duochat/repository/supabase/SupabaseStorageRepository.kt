@@ -11,6 +11,8 @@ import com.example.duochat.config.Config
 import com.example.duochat.repository.StorageRepository
 import aws.sdk.kotlin.services.s3.putObject
 import aws.smithy.kotlin.runtime.content.ByteStream
+import com.example.duochat.model.exception.AvatarNotFound
+import com.example.duochat.model.exception.FileOpenException
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -31,7 +33,7 @@ class SupabaseStorageRepository @Inject constructor(
                 ?.use {
                     it.readBytes()
                 }
-                ?: throw IllegalStateException("Не удалось открыть файл: $imageUri")
+                ?: throw FileOpenException()
         }
 
         // Загрузка в S3
@@ -55,7 +57,7 @@ class SupabaseStorageRepository @Inject constructor(
                 key = objectKey
             }
         } catch (_: NotFound) {
-            throw IllegalStateException("Аватарка не найдена: userId=$userId")
+            throw AvatarNotFound()
         }
 
         buildPublicUrl(objectKey)

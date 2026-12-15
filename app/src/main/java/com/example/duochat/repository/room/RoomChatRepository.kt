@@ -4,6 +4,7 @@ import android.util.Log
 import com.example.duochat.model.domain.ChatWithInterlocutor
 import com.example.duochat.model.domain.User
 import com.example.duochat.model.entity.ChatEntity
+import com.example.duochat.model.exception.ChatNotFound
 import com.example.duochat.model.exception.SessionNotFound
 import com.example.duochat.model.mapper.toDomain
 import com.example.duochat.model.mapper.toEntity
@@ -56,7 +57,7 @@ class RoomChatRepository @Inject constructor(
         }
         return runCatching {
             val chat = chatDao.getByChatId(chatId)
-                ?: error("Чат $chatId не найден")
+                ?: throw ChatNotFound()
 
             buildAggregate(chat)
         }
