@@ -88,15 +88,22 @@ fun ChatScreen(
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize(),
+                    .fillMaxWidth(),
             ) {
                 if (chat.messages.isEmpty()) {
-                    UnifiedTextWithCard(
-                        text = stringResource(
-                            id = R.string.no_messages_found
-                        ),
-                        onClick = null
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        UnifiedTextWithCard(
+                            text = stringResource(
+                                id = R.string.no_messages_found
+                            ),
+                            onClick = null
+                        )
+                    }
                 } else {
                     LazyColumn(
                         modifier = Modifier
