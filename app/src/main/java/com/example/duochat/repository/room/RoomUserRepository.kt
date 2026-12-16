@@ -12,7 +12,12 @@ import com.example.duochat.repository.UserRemoteDataSource
 import com.example.duochat.repository.UserRepository
 import com.example.duochat.repository.dao.UserDao
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -68,6 +73,10 @@ class RoomUserRepository @Inject constructor(
     override suspend fun searchUsers(userId: Long): Result<List<User>> {
         val excludeId = getCurrentUser()
             .getOrNull()?.id ?: 0L
+
+        if (userId == excludeId) {
+            return Result.failure(UserNotFound())
+        }
 
         // Remote -> Room
         return remote.fetchUsers(
@@ -137,7 +146,7 @@ class RoomUserRepository @Inject constructor(
             firstName = firstName,
             lastName = lastName,
             email = email,
-            avatarUri = avatarUri.toString()
+            avatarUri = avatarUri?.toString()
         )
             .onSuccess { user ->
                 val uid = session.getUid()
@@ -166,31 +175,34 @@ class RoomUserRepository @Inject constructor(
             .flowOn(Dispatchers.IO)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     override fun observeSearch(userId: Long): Flow<List<User>> {
-        val excludeId = 1L
+        return observeCurrentUser()
+            .flatMapLatest { currentUser ->
+                val excludeId = currentUser?.id ?: 0L
 
-        return userDao.observeSearch(
-            userId = userId,
-            excludeId = excludeId
-        )
-            .onStart {
-                runCatching {
-                    val fresh = remote.fetchUsers(
-                        userId = userId
-                    ).getOrThrow()
-
-                    userDao.upsertAll(
-                        fresh.map {
-                            it.toEntity()
+                userDao.observeSearch(
+                    userId = userId,
+                    excludeId = excludeId
+                )
+                    .onStart {
+                        runCatching {
+                            val fresh = remote.fetchUsers(
+                                userId = userId
+                            ).getOrThrow()
+                            userDao.upsertAll(
+                                fresh.map {
+                                    it.toEntity()
+                                }
+                            )
                         }
-                    )
-                }
+                    }
+                    .map { list ->
+                        list.map {
+                            it.toUserDomain()
+                        }
+                    }
+                    .flowOn(Dispatchers.IO)
             }
-            .map {
-                list -> list.map {
-                    it.toUserDomain()
-                }
-            }
-            .flowOn(Dispatchers.IO)
     }
 }
